@@ -1,0 +1,586 @@
+{
+  "generated_utc": "2026-11-26T23:15:05.957832+00:00",
+  "base_passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+  "results": [
+    {
+      "id": "V2_LEADER",
+      "mode": "none",
+      "sl_time_map": null,
+      "5y": {
+        "label": "V2_LEADER",
+        "end_equity_usd": 14407.86,
+        "roi_pct": 1340.79,
+        "cagr_pct": 69.6,
+        "max_dd_pct": 45.32,
+        "min_equity_usd": 850.33,
+        "geom_calmar": 1.53,
+        "trades": 1406,
+        "wr_pct": 42.0,
+        "pf": 1.59,
+        "avg_hold_d": 6.69,
+        "fees_usd": -804.46,
+        "funding_usd": -440.67,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1253,
+          "STOP_LOSS": 134,
+          "OPPOSITE_SIGNAL": 14,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2021": 66.4,
+          "2022": -128.5,
+          "2023": 1299.1,
+          "2024": 3155.4,
+          "2025": 3382.2,
+          "2026": 6073.8
+        }
+      },
+      "6m": {
+        "label": "V2_LEADER",
+        "end_equity_usd": 1849.87,
+        "roi_pct": 84.99,
+        "cagr_pct": 85.0,
+        "max_dd_pct": 16.93,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 5.02,
+        "trades": 138,
+        "wr_pct": 52.9,
+        "pf": 2.64,
+        "avg_hold_d": 7.35,
+        "fees_usd": -25.37,
+        "funding_usd": -9.84,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 119,
+          "STOP_LOSS": 13,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2026": 859.7
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_1atr_2d_hold",
+      "mode": "hold_age",
+      "sl_time_map": {
+        "sl": {
+          "1atr": 172800,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_1atr_2d_hold",
+        "end_equity_usd": 7319.02,
+        "roi_pct": 631.9,
+        "cagr_pct": 48.3,
+        "max_dd_pct": 46.71,
+        "min_equity_usd": 725.44,
+        "geom_calmar": 1.03,
+        "trades": 1928,
+        "wr_pct": 33.9,
+        "pf": 1.46,
+        "avg_hold_d": 4.52,
+        "fees_usd": -581.3,
+        "funding_usd": -262.14,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1144,
+          "BAILOUT_EXIT": 711,
+          "STOP_LOSS": 53,
+          "OPPOSITE_SIGNAL": 12,
+          "END_OF_SIM": 8
+        },
+        "by_yr": {
+          "2021": -18.1,
+          "2022": -204.6,
+          "2023": 581.3,
+          "2024": 2066.7,
+          "2025": 723.7,
+          "2026": 3432.2
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_1atr_2d_hold",
+        "end_equity_usd": 2165.4,
+        "roi_pct": 116.54,
+        "cagr_pct": 116.5,
+        "max_dd_pct": 16.71,
+        "min_equity_usd": 983.17,
+        "geom_calmar": 6.97,
+        "trades": 187,
+        "wr_pct": 42.2,
+        "pf": 2.85,
+        "avg_hold_d": 5.51,
+        "fees_usd": -35.35,
+        "funding_usd": -13.46,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 108,
+          "BAILOUT_EXIT": 62,
+          "STOP_LOSS": 6,
+          "OPPOSITE_SIGNAL": 3,
+          "END_OF_SIM": 8
+        },
+        "by_yr": {
+          "2026": 1178.9
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_1atr_4d_hold",
+      "mode": "hold_age",
+      "sl_time_map": {
+        "sl": {
+          "1atr": 345600,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_1atr_4d_hold",
+        "end_equity_usd": 9083.96,
+        "roi_pct": 808.4,
+        "cagr_pct": 54.8,
+        "max_dd_pct": 51.97,
+        "min_equity_usd": 790.76,
+        "geom_calmar": 1.05,
+        "trades": 1746,
+        "wr_pct": 36.7,
+        "pf": 1.49,
+        "avg_hold_d": 5.17,
+        "fees_usd": -630.25,
+        "funding_usd": -300.01,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1203,
+          "BAILOUT_EXIT": 417,
+          "STOP_LOSS": 106,
+          "OPPOSITE_SIGNAL": 12,
+          "END_OF_SIM": 8
+        },
+        "by_yr": {
+          "2021": 56.0,
+          "2022": -205.8,
+          "2023": 880.7,
+          "2024": 2053.8,
+          "2025": 962.0,
+          "2026": 4637.4
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_1atr_4d_hold",
+        "end_equity_usd": 2210.0,
+        "roi_pct": 121.0,
+        "cagr_pct": 121.0,
+        "max_dd_pct": 17.03,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 7.11,
+        "trades": 165,
+        "wr_pct": 49.1,
+        "pf": 2.95,
+        "avg_hold_d": 6.35,
+        "fees_usd": -31.59,
+        "funding_usd": -11.52,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 114,
+          "STOP_LOSS": 10,
+          "BAILOUT_EXIT": 32,
+          "END_OF_SIM": 9
+        },
+        "by_yr": {
+          "2026": 1221.6
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_1atr_6d_hold",
+      "mode": "hold_age",
+      "sl_time_map": {
+        "sl": {
+          "1atr": 518400,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_1atr_6d_hold",
+        "end_equity_usd": 9487.68,
+        "roi_pct": 848.77,
+        "cagr_pct": 56.1,
+        "max_dd_pct": 49.92,
+        "min_equity_usd": 745.53,
+        "geom_calmar": 1.12,
+        "trades": 1631,
+        "wr_pct": 38.3,
+        "pf": 1.59,
+        "avg_hold_d": 5.66,
+        "fees_usd": -549.94,
+        "funding_usd": -266.95,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1213,
+          "BAILOUT_EXIT": 288,
+          "STOP_LOSS": 109,
+          "OPPOSITE_SIGNAL": 13,
+          "END_OF_SIM": 8
+        },
+        "by_yr": {
+          "2021": 48.0,
+          "2022": -261.5,
+          "2023": 673.0,
+          "2024": 1461.0,
+          "2025": 2113.0,
+          "2026": 4721.1
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_1atr_6d_hold",
+        "end_equity_usd": 2138.02,
+        "roi_pct": 113.8,
+        "cagr_pct": 113.8,
+        "max_dd_pct": 16.96,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 6.71,
+        "trades": 161,
+        "wr_pct": 49.7,
+        "pf": 2.72,
+        "avg_hold_d": 6.65,
+        "fees_usd": -30.74,
+        "funding_usd": -12.29,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 114,
+          "STOP_LOSS": 11,
+          "BAILOUT_EXIT": 26,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 9
+        },
+        "by_yr": {
+          "2026": 1150.2
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_2atr2d_1atr4d_hold",
+      "mode": "hold_age",
+      "sl_time_map": {
+        "sl": {
+          "2atr": 172800,
+          "1atr": 345600,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_2atr2d_1atr4d_hold",
+        "end_equity_usd": 12249.22,
+        "roi_pct": 1124.92,
+        "cagr_pct": 64.2,
+        "max_dd_pct": 50.21,
+        "min_equity_usd": 776.45,
+        "geom_calmar": 1.28,
+        "trades": 1805,
+        "wr_pct": 36.7,
+        "pf": 1.65,
+        "avg_hold_d": 4.97,
+        "fees_usd": -717.74,
+        "funding_usd": -332.58,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1167,
+          "BAILOUT_EXIT": 569,
+          "STOP_LOSS": 51,
+          "OPPOSITE_SIGNAL": 10,
+          "END_OF_SIM": 8
+        },
+        "by_yr": {
+          "2021": 14.2,
+          "2022": -185.1,
+          "2023": 846.1,
+          "2024": 2117.2,
+          "2025": 2073.9,
+          "2026": 6715.2
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_2atr2d_1atr4d_hold",
+        "end_equity_usd": 2351.59,
+        "roi_pct": 135.16,
+        "cagr_pct": 135.2,
+        "max_dd_pct": 17.97,
+        "min_equity_usd": 984.85,
+        "geom_calmar": 7.52,
+        "trades": 175,
+        "wr_pct": 48.0,
+        "pf": 3.24,
+        "avg_hold_d": 6.19,
+        "fees_usd": -34.57,
+        "funding_usd": -14.39,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 114,
+          "BAILOUT_EXIT": 46,
+          "STOP_LOSS": 5,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 9
+        },
+        "by_yr": {
+          "2026": 1366.0
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_2atr3d_1atr6d_hold",
+      "mode": "hold_age",
+      "sl_time_map": {
+        "sl": {
+          "2atr": 259200,
+          "1atr": 518400,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_2atr3d_1atr6d_hold",
+        "end_equity_usd": 8359.72,
+        "roi_pct": 735.97,
+        "cagr_pct": 52.2,
+        "max_dd_pct": 49.16,
+        "min_equity_usd": 780.54,
+        "geom_calmar": 1.06,
+        "trades": 1722,
+        "wr_pct": 37.8,
+        "pf": 1.52,
+        "avg_hold_d": 5.27,
+        "fees_usd": -555.49,
+        "funding_usd": -272.78,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1208,
+          "BAILOUT_EXIT": 410,
+          "STOP_LOSS": 86,
+          "OPPOSITE_SIGNAL": 13,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2021": 63.4,
+          "2022": -245.8,
+          "2023": 722.0,
+          "2024": 1619.1,
+          "2025": 1296.2,
+          "2026": 4177.3
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_2atr3d_1atr6d_hold",
+        "end_equity_usd": 2154.57,
+        "roi_pct": 115.46,
+        "cagr_pct": 115.5,
+        "max_dd_pct": 17.12,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 6.74,
+        "trades": 171,
+        "wr_pct": 46.2,
+        "pf": 2.74,
+        "avg_hold_d": 6.53,
+        "fees_usd": -33.69,
+        "funding_usd": -12.09,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 113,
+          "STOP_LOSS": 7,
+          "BAILOUT_EXIT": 44,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 6
+        },
+        "by_yr": {
+          "2026": 1166.7
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_1atr_2d_dwell",
+      "mode": "underwater_dwell",
+      "sl_time_map": {
+        "sl": {
+          "1atr": 172800,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_1atr_2d_dwell",
+        "end_equity_usd": 12182.05,
+        "roi_pct": 1118.2,
+        "cagr_pct": 64.0,
+        "max_dd_pct": 45.42,
+        "min_equity_usd": 782.71,
+        "geom_calmar": 1.41,
+        "trades": 1527,
+        "wr_pct": 39.8,
+        "pf": 1.56,
+        "avg_hold_d": 6.1,
+        "fees_usd": -724.51,
+        "funding_usd": -376.8,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1239,
+          "BAILOUT_EXIT": 164,
+          "STOP_LOSS": 106,
+          "OPPOSITE_SIGNAL": 13,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2021": 34.2,
+          "2022": -181.1,
+          "2023": 954.7,
+          "2024": 2588.3,
+          "2025": 2757.9,
+          "2026": 5404.8
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_1atr_2d_dwell",
+        "end_equity_usd": 1758.04,
+        "roi_pct": 75.8,
+        "cagr_pct": 75.8,
+        "max_dd_pct": 19.17,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 3.95,
+        "trades": 152,
+        "wr_pct": 48.0,
+        "pf": 2.25,
+        "avg_hold_d": 6.87,
+        "fees_usd": -27.99,
+        "funding_usd": -11.81,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 119,
+          "STOP_LOSS": 12,
+          "BAILOUT_EXIT": 13,
+          "OPPOSITE_SIGNAL": 3,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2026": 769.7
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_1atr_4d_dwell",
+      "mode": "underwater_dwell",
+      "sl_time_map": {
+        "sl": {
+          "1atr": 345600,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_1atr_4d_dwell",
+        "end_equity_usd": 11034.02,
+        "roi_pct": 1003.4,
+        "cagr_pct": 60.8,
+        "max_dd_pct": 44.01,
+        "min_equity_usd": 841.38,
+        "geom_calmar": 1.38,
+        "trades": 1463,
+        "wr_pct": 41.4,
+        "pf": 1.47,
+        "avg_hold_d": 6.43,
+        "fees_usd": -721.84,
+        "funding_usd": -386.94,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1255,
+          "BAILOUT_EXIT": 59,
+          "STOP_LOSS": 131,
+          "OPPOSITE_SIGNAL": 13,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2021": 47.6,
+          "2022": -134.6,
+          "2023": 1153.4,
+          "2024": 3043.4,
+          "2025": 2015.2,
+          "2026": 4295.8
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_1atr_4d_dwell",
+        "end_equity_usd": 1798.45,
+        "roi_pct": 79.84,
+        "cagr_pct": 79.8,
+        "max_dd_pct": 16.89,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 4.73,
+        "trades": 141,
+        "wr_pct": 51.1,
+        "pf": 2.45,
+        "avg_hold_d": 7.2,
+        "fees_usd": -25.9,
+        "funding_usd": -10.16,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 118,
+          "STOP_LOSS": 12,
+          "BAILOUT_EXIT": 5,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2026": 808.5
+        }
+      }
+    },
+    {
+      "id": "v2_slmap_2atr2d_1atr4d_dwell",
+      "mode": "underwater_dwell",
+      "sl_time_map": {
+        "sl": {
+          "2atr": 172800,
+          "1atr": 345600,
+          "5atr": "inf"
+        }
+      },
+      "5y": {
+        "label": "v2_slmap_2atr2d_1atr4d_dwell",
+        "end_equity_usd": 10707.13,
+        "roi_pct": 970.71,
+        "cagr_pct": 59.9,
+        "max_dd_pct": 45.03,
+        "min_equity_usd": 847.24,
+        "geom_calmar": 1.33,
+        "trades": 1485,
+        "wr_pct": 41.6,
+        "pf": 1.46,
+        "avg_hold_d": 6.33,
+        "fees_usd": -719.81,
+        "funding_usd": -389.4,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 1265,
+          "BAILOUT_EXIT": 77,
+          "STOP_LOSS": 124,
+          "OPPOSITE_SIGNAL": 14,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2021": 47.6,
+          "2022": -128.8,
+          "2023": 1154.7,
+          "2024": 2942.0,
+          "2025": 1955.7,
+          "2026": 4125.0
+        }
+      },
+      "6m": {
+        "label": "v2_slmap_2atr2d_1atr4d_dwell",
+        "end_equity_usd": 1856.87,
+        "roi_pct": 85.69,
+        "cagr_pct": 85.7,
+        "max_dd_pct": 16.94,
+        "min_equity_usd": 982.87,
+        "geom_calmar": 5.06,
+        "trades": 149,
+        "wr_pct": 51.0,
+        "pf": 2.37,
+        "avg_hold_d": 6.98,
+        "fees_usd": -27.93,
+        "funding_usd": -11.3,
+        "exit_reasons": {
+          "SIGNAL_EXIT": 121,
+          "STOP_LOSS": 12,
+          "BAILOUT_EXIT": 10,
+          "OPPOSITE_SIGNAL": 1,
+          "END_OF_SIM": 5
+        },
+        "by_yr": {
+          "2026": 868.1
+        }
+      }
+    }
+  ]
+}

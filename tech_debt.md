@@ -483,6 +483,20 @@ https://www.youtube.com/watch?v=DAHzFUyPgeU
   4. **[`StaleTickRestFallback`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/CLAVA/ClavaTrading/MarioBot/CORE/SERVICES/stale_tick_fallback.py) + `BinanceFuturesRestClient.get_prices_bulk()`:** при тишине по символу `> 30с` подтягивает свежие цены одним bulk-вызовом `/fapi/v1/ticker/price` и немедленно запускает `game_loop_step()` для проверки виртуальных SL/TP.
   5. **Аудит и фиксы TG-слоя (`MarioBot/TG/`):** добавлен `send_or_update_heartbeat`, сброс зависших апдейтов `delete_webhook(drop_pending_updates=True)`, явная обработка `TelegramConflictError (409)` при дублировании токена, предупреждение при fallback `PAPER → TG_TOKEN`, `/help`, null-guard `callback.message`, отображение статуса всех 4 систем брони в `ℹ️ Status`.
 
+---
+
+### ADR-024: Исследование карты тайм-стопов в просадке (`sl_time_map`: `1–2×ATR` на `2–6д`) поверх `V2_PROFIT_TRAIL10` (2026-11-27)
+* **Статус:** Механика внедрена и покрыта тестами (`55/55` OK), гипотеза проверена на `5Y + 6M` с реальным Funding ([`sl_time_map_study.json`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/CLAVA/ClavaTrading/MarioBacktest/REPORTS/sl_time_map_study.json)) — **боевой лидер `V2_PROFIT_TRAIL10` остаётся без изменений.**
+* **Реализация:**
+  * Выделен универсальный модуль [`MarioBot/CORE/STRATEGY/adverse_sl_time_map.py`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/CLAVA/ClavaTrading/MarioBot/CORE/STRATEGY/adverse_sl_time_map.py) (`AdverseSlTimeMapGuard`, режимы `'hold_age'` и `'underwater_dwell'`, формат `{"sl": {"1atr": 172800, "5atr": "inf"}}`), подключённый в `MarkovPureSignalPlugin.check_exit()`.
+  * Сгенерированы `8` бэктест-паспортов в `MarioBacktest/CFG/sl_map_variants/` + скрипт [`MarioBacktest/run_sl_time_map_study.py`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/CLAVA/ClavaTrading/MarioBacktest/run_sl_time_map_study.py).
+* **Результаты на `5Y` (`$1,000`, `reinvest 12%`, реальный Funding):**
+  * **`V2_LEADER` (без `sl_time_map`):** `$14,407.86 | CAGR 69.6% | MaxDD 45.32% | MinEq $850.3 | Calmar 1.53 | WR 42.0%`.
+  * Все `5` вариантов `hold_age` (`1atr:2d/4d/6d`, лестницы `2atr+1atr`): `$7,319–$12,249 | MaxDD 46.7–52.0% | Calmar 1.03–1.28` — проиграли по 5Y капиталу, DD и Calmar из-за `288–711` досрочных выходов на рабочем шуме `-1…-2×ATR` и последующих перезаходов.
+  * Все `3` варианта `underwater_dwell`: `$10,707–$12,182 | MaxDD 44.0–45.4% | Calmar 1.33–1.41` — заметно чище `hold_age`, но всё равно уступили `V2_LEADER` на `$2.2k–$3.7k`.
+* **Вывод:** в трендовой `4H/1D` марковской модели откат `-1…-2×ATR` на 2–4 дня — рабочий рыночный шум, а не отмена тренда; раннее признание ошибки уже органично выполняет `exit_on_sideways` + аварийный `5×ATR`. Активный паспорт `V2_PROFIT_TRAIL10` не меняем.
+
+
 
 
 

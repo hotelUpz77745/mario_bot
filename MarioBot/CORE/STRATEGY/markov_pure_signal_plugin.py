@@ -13,6 +13,7 @@ from MarioBot.CORE.STRATEGY._indicators import (
     calc_wide_atr_sl_extreme,
 )
 from MarioBot.CORE.STRATEGY._markov_thresholds import AdaptiveThresholdFinder
+from MarioBot.CORE.STRATEGY.adverse_sl_time_map import AdverseSlTimeMapGuard
 from MarioBot.CORE.STRATEGY.base_signal_plugin import BaseSignalPlugin
 from MarioBot.CORE.STRATEGY.markov_regime_filter import (
     MarkovDecision,
@@ -164,6 +165,10 @@ class MarkovPureSignalPlugin(BaseSignalPlugin):
             else None
         )
         self.profit_trail_mode = str(params.get("profit_trail_mode", "4h_close"))
+        self._adverse_sl_map = AdverseSlTimeMapGuard(
+            raw_map=params.get("sl_time_map"),
+            mode=str(params.get("sl_time_map_mode", "hold_age")),
+        )
 
         self._markov_fixed = MarkovRegimeFilter(passport.markov_regime)
         self._markov_adaptive: Optional[_AdaptiveMarkovTracker] = None
@@ -301,6 +306,10 @@ class MarkovPureSignalPlugin(BaseSignalPlugin):
         atr = self._atrs[symbol].value
         if atr is None or atr <= 0.0:
             return None
+
+        # Карта тайм-стопов в просадке (sl_time_map: {'1atr': 172800, '5atr': 'inf'})
+        if self._adverse_sl_map.enabled and self._adverse_sl_map.check_exit(symbol, candle, open_pos, atr):
+            return "BAILOUT_EXIT"
 
         # Умный Stale Drift Time-Stop: закрывает зависшие в дрейфе/минусе сделки после stale_exit_days
         if (
