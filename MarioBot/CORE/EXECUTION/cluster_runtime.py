@@ -510,6 +510,9 @@ class MarioClusterRuntime:
         ts_ms = int(now_ms) if now_ms is not None else int(time.time() * 1000)
         triggered = 0
         for slot in self.slots:
+            slot.analytics.on_live_tick(
+                slot.broker.get_equity_usd(), now_ms=ts_ms, has_open_positions=(slot.broker.open_positions_count() > 0)
+            )
             if hasattr(slot.broker, "check_virtual_triggers"):
                 closed = slot.broker.check_virtual_triggers(ts_ms)  # type: ignore[attr-defined]
                 triggered += len(closed)

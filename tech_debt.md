@@ -496,6 +496,18 @@ https://www.youtube.com/watch?v=DAHzFUyPgeU
   * Все `3` варианта `underwater_dwell`: `$10,707–$12,182 | MaxDD 44.0–45.4% | Calmar 1.33–1.41` — заметно чище `hold_age`, но всё равно уступили `V2_LEADER` на `$2.2k–$3.7k`.
 * **Вывод:** в трендовой `4H/1D` марковской модели откат `-1…-2×ATR` на 2–4 дня — рабочий рыночный шум, а не отмена тренда; раннее признание ошибки уже органично выполняет `exit_on_sideways` + аварийный `5×ATR`. Активный паспорт `V2_PROFIT_TRAIL10` не меняем.
 
+---
+
+### ADR-025: Абсолютный пик баланса (ATH строго по сделкам бота) и график движения эквити по образцу `HRON_3` (2026-12-01)
+* **Статус:** Полностью внедрено и покрыто юнит-тестами (`60/60` OK).
+* **Задача:** добавить в аналитику `MarioBot` / `MarioPaper` отображение абсолютного пика баланса (ATH) и пика по закрытым сделкам строго по торговому результату бота (`start_balance + realized_pnl + funding + unrealized_pnl`, без обращения к общему кошельку биржи), а также PNG-график движения эквити в Telegram по образцу `HRON_3`.
+* **Реализация:**
+  1. Создан персистентный кэш 5-минутных слепков `MarioBot/ANALYTICS/equity_trajectory.py` (`EquitySnapshotStore`, хранение в `STATS/equity_snapshots_cache.json`, O(1) RAM таймер без I/O на тик, хвост 30 дней, слияние с историческим `;`-CSV леджером `trades_ledger_<slot>.csv`).
+  2. Создан dark-theme рендер `MarioBot/ANALYTICS/plotter.py` (`matplotlib` Agg, `ANALYTICS/images/equity_curve_<slot>.png`, кривая эквити `#29B6F6`, линия старта, зелёно-красная заливка, золотой маркер ATH `★`, правая ось Net Profit, моноширинная сводка `ИТОГИ:`, гарантированный `plt.close(fig)` и мягкий фоллбек без `matplotlib`).
+  3. В `LiveAnalyticsManager` добавлены `peak_equity_ts_ms`, `min_equity_ts_ms`, `peak_realized_equity_usd` (с бэкфиллом из леджера и атомарной записью JSON), метод `on_live_tick()` подключён в `MarioClusterRuntime.game_loop_step` (`592 <= 600` строк!).
+  4. В `MarioTelegramRouter` и `keyboards.py` добавлена кнопка `📈 График эквити` (`mario_an_chart`, рендер через `asyncio.to_thread`), показ `ATH | PeakEq`, `Пик по закрытым` и `Real / Float` в `📊 Analytics` и `Peak` в `ℹ️ Status`; в `requirements.txt` добавлен `matplotlib>=3.8.0`.
+
+
 
 
 
