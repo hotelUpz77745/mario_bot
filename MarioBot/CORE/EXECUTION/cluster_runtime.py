@@ -331,10 +331,11 @@ class MarioClusterRuntime:
         atr_mult = float(slot.passport.signal.params.get("atr_sl_mult", 5.0))
 
         def _fallback(sym: str, side: SideType, entry_px: float) -> Optional[float]:
-            snap = slot.timeline.latest(sym)
-            if snap is None or snap.atr_14 is None or snap.atr_14 <= 0.0:
+            snap = slot.timeline.get_latest_snapshot(sym)
+            atr_val = snap.indicators.get("atr_14") if snap is not None else None
+            if atr_val is None or atr_val <= 0.0:
                 return None
-            raw_sl = (entry_px - atr_mult * snap.atr_14) if side == "LONG" else (entry_px + atr_mult * snap.atr_14)
+            raw_sl = (entry_px - atr_mult * atr_val) if side == "LONG" else (entry_px + atr_mult * atr_val)
             return self.spec_manager.round_price(sym, max(0.0, raw_sl)) if raw_sl > 0.0 else None
 
         return _fallback
@@ -391,18 +392,19 @@ class MarioClusterRuntime:
                         if dist > 0.0:
                             recovered_atr = dist / atr_sl_mult
                     if recovered_atr is None:
-                        snap = slot.timeline.latest(sym_p)
-                        if snap is not None and snap.atr_14 is not None and snap.atr_14 > 0.0:
-                            recovered_atr = snap.atr_14
+                        snap = slot.timeline.get_latest_snapshot(sym_p)
+                        atr_val = snap.indicators.get("atr_14") if snap is not None else None
+                        if atr_val is not None and atr_val > 0.0:
+                            recovered_atr = atr_val
                     if recovered_atr is not None:
                         pos.entry_atr = recovered_atr
                         if hasattr(slot.broker, "persist_position_state"):
                             slot.broker.persist_position_state(sym_p)  # type: ignore[attr-defined]
                 # Засеваем последнюю цену прогрева в last_prices до расчёта equity, чтобы при рестарте не писалась ложная просадка (float=0)!
                 if hasattr(slot.broker, "last_prices") and sym_p not in slot.broker.last_prices:
-                    snap_px = slot.timeline.latest(sym_p)
-                    if snap_px is not None and snap_px.close > 0.0:
-                        slot.broker.last_prices[sym_p] = snap_px.close
+                    snap_px = slot.timeline.get_latest_snapshot(sym_p)
+                    if snap_px is not None and snap_px.candle.close > 0.0:
+                        slot.broker.last_prices[sym_p] = snap_px.candle.close
 
             slot.orchestrator.set_trading_enabled(not self.is_paused)
             slot.analytics.update_open_positions(
