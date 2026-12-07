@@ -53,11 +53,15 @@ class LiveAnalyticsManager:
         self.report_path = self.stats_dir / f"summary_{self.strategy_id}.txt"
         self.snapshot_store = EquitySnapshotStore(self.stats_dir / "equity_snapshots_cache.json")
         self._last_extrema_flush_mono: float = 0.0
+        self._trailing_engine: Optional[Any] = None
 
         self.state: Dict[str, Any] = self._load_or_init(symbols or [])
         self._migrate_ledger_schema_if_needed()
         self._backfill_recent_trades_from_ledger()
         self._sync_peak_with_history()
+
+    def set_trailing_engine(self, engine: Optional[Any]) -> None:
+        self._trailing_engine = engine
 
     _LEDGER_HEADER = [
         "OpenUTC", "CloseUTC", "Symbol", "Side", "Qty", "Entry", "Exit", "NotionalUSD",
@@ -438,7 +442,7 @@ class LiveAnalyticsManager:
             else:
                 shorts += 1
             open_risk_usd += pos.open_risk_usd()
-            open_detail[sym_u] = build_open_position_snapshot(pos, px, now_ms)
+            open_detail[sym_u] = build_open_position_snapshot(pos, px, now_ms, trailing_engine=self._trailing_engine)
             coin = st["per_coin"].setdefault(sym_u, self._empty_coin())
             coin["active_side"] = pos.side
             coin["active_sl"] = pos.effective_stop_price()

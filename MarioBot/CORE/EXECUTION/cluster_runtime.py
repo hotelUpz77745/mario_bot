@@ -278,6 +278,7 @@ class MarioClusterRuntime:
                 )
 
             orchestrator = TradeEngineOrchestrator(passport=passport, spec_manager=spec_manager, broker=broker)
+            analytics.set_trailing_engine(getattr(orchestrator.signal_plugin, "trailing_engine", None))
             bench = passport.market_sentinel.benchmark_symbol
             tracked = list(override_syms) + ([bench] if (bench and bench not in override_syms) else [])
             all_local_symbols.update(tracked)

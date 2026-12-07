@@ -116,7 +116,8 @@ class MarioTelegramRouter:
             if open_pos:
                 lines.append("")
                 lines.append("📌 <b>Открытые позиции:</b>")
-                lines.extend(format_status_positions_html(open_pos, last_px))
+                t_eng = getattr(slot.orchestrator.signal_plugin, "trailing_engine", None)
+                lines.extend(format_status_positions_html(open_pos, last_px, trailing_engine=t_eng))
         return "\n".join(lines)
 
     def format_primary_analytics_text(self) -> str:
