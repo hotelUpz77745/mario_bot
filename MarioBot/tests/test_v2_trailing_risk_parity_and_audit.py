@@ -352,6 +352,12 @@ class TestPersistenceAndTelemetryAnalytics(unittest.TestCase):
             header = led_file.read_text(encoding="utf-8").splitlines()[0].split(";")
             self.assertEqual(len(header), 23)
             self.assertEqual(header[-1], "EquityUSD")
+            # Проверяем автоматический бэкфилл recent_trades из старого CSV для кнопки 'По монетам / Позы'
+            self.assertEqual(len(an.state["recent_trades"]), 2)
+            html_after = format_coins_detail_html(an.state)
+            self.assertIn("BCHUSDT", html_after)
+            self.assertIn("HBARUSDT", html_after)
+            self.assertIn("+7.40", html_after)
 
 
 if __name__ == "__main__":

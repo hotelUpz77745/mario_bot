@@ -56,6 +56,7 @@ class LiveAnalyticsManager:
 
         self.state: Dict[str, Any] = self._load_or_init(symbols or [])
         self._migrate_ledger_schema_if_needed()
+        self._backfill_recent_trades_from_ledger()
         self._sync_peak_with_history()
 
     _LEDGER_HEADER = [
@@ -100,6 +101,66 @@ class LiveAnalyticsManager:
             with tmp.open("w", newline="", encoding="utf-8") as fh:
                 csv.writer(fh, delimiter=";").writerows(new_rows)
             tmp.replace(self.ledger_path)
+        except Exception:
+            pass
+
+    def _backfill_recent_trades_from_ledger(self) -> None:
+        """Восстанавливает recent_trades (для кнопки 'По монетам / Позы' и summary) из CSV-леджера после апгрейда со старой версии."""
+        if self.state.get("recent_trades") or not self.ledger_path.exists():
+            return
+        try:
+            with self.ledger_path.open("r", encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh, delimiter=";"))
+            if not rows:
+                return
+            recent: List[Dict[str, Any]] = []
+            for r in rows[-100:]:
+                sym = str(r.get("Symbol", "")).upper().strip()
+                if not sym:
+                    continue
+                def _f(k: str, d: float = 0.0) -> float:
+                    try:
+                        v = r.get(k, "")
+                        return float(v) if (v is not None and str(v).strip() != "") else d
+                    except (ValueError, TypeError):
+                        return d
+                qty, entry = _f("Qty"), _f("Entry")
+                notional = _f("NotionalUSD", round(qty * entry, 2))
+                net_pnl = _f("NetPnLUSD")
+                fund = _f("FundingUSD")
+                net_tot = round(net_pnl + fund, 4)
+                net_pct = _f("NetPctFromEntry", (net_tot / notional * 100.0) if notional > 0.0 else _f("MovePct"))
+                ts_raw = r.get("TrailStop", "")
+                trail_stop = float(ts_raw) if (ts_raw is not None and str(ts_raw).strip() != "") else None
+                recent.append({
+                    "open_utc": str(r.get("OpenUTC", "")),
+                    "close_utc": str(r.get("CloseUTC", "")),
+                    "symbol": sym,
+                    "side": str(r.get("Side", "")).upper(),
+                    "qty": round(qty, 6),
+                    "notional_usd": round(notional, 2),
+                    "entry_price": round(entry, 6),
+                    "exit_price": round(_f("Exit"), 6),
+                    "hold_hours": round(_f("HoldHours"), 2),
+                    "mfe_pct": round(_f("MFE_Pct"), 2),
+                    "mfe_usd": round(_f("MFE_USD"), 2),
+                    "mae_pct": round(_f("MAE_Pct"), 2),
+                    "mae_usd": round(_f("MAE_USD"), 2),
+                    "ratchet_triggers_count": int(_f("RatchetTriggers")),
+                    "final_trail_stage": int(_f("TrailStage")),
+                    "final_trail_stage_name": None,
+                    "final_trail_stop": trail_stop,
+                    "fees_usd": round(_f("FeesUSD"), 4),
+                    "funding_usd": round(fund, 4),
+                    "net_pnl_usd": round(net_pnl, 4),
+                    "net_total_usd": net_tot,
+                    "net_pct_from_entry": round(net_pct, 2),
+                    "move_pct": round(_f("MovePct"), 2),
+                    "exit_reason": str(r.get("Reason", "SIGNAL_EXIT")),
+                    "exit_detail": None,
+                })
+            if recent:
+                self.state["recent_trades"] = recent
         except Exception:
             pass
 
