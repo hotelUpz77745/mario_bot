@@ -22,8 +22,8 @@
     "logging": {
         "level": "INFO",
         "_desc_level": "Доступные уровни логирования: 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR'",
-        "max_log_lines": 5000,
-        "_desc_max_log_lines": "Максимум строк в файле logs/all.log перед ротацией (как в HRON_3)",
+        "max_log_lines": 15000,
+        "_desc_max_log_lines": "Максимум строк в файле logs/all.log перед ротацией (15000 строк = ~10-14 дней подробного аудит-лога)",
         "backup_count": 5,
         "_desc_backup_count": "Количество хранимых ротированных файлов logs/all.log.1 .. N",
         "log_to_console": true,
@@ -157,10 +157,10 @@
         "_desc_taker_fee_rate": "Комиссия taker для расчётной аналитики (0.0005 = 0.05%)"
     },
     "active_strategies": {
-        "_desc_sizing_guide": "ДВА ЯВНЫХ РЕЖИМА САЙЗИНГА (БЕЗ ПЛЕЧА В РАСЧЁТАХ): выберите sizing.mode = 'reinvest' (прямая пропорция от текущего equity: 0.12 = 12% = $120 при $1,000) или 'fixed' (фиксированный объём в USDT: 120.0 = $120). Поле leverage_display — чисто для подсветки. Для мультиаккаунта скопируйте блок ниже под новым ID и задайте свои api_key_name / api_secret_name из .env.",
+        "_desc_sizing_guide": "ТРИ УНИФИЦИРОВАННЫХ РЕЖИМА САЙЗИНГА ПО ОБРАЗЦУ NVDA (БЕЗ ПЛЕЧА В РАСЧЁТАХ): 'risk_parity_atr' (выравнивание риска по 5*ATR SL, дефолт $25/сделку + опция автореинвеста risk_per_trade_equity_ratio) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT). Для мультиаккаунта скопируйте блок ниже под новым ID и задайте свои api_key_name / api_secret_name из .env.",
         "markov_alpha_top14_main": {
             "enabled": true,
-            "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+            "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
             "api_key_name": "API_KEY",
             "api_secret_name": "API_SECRET",
             "start_balance_usd": 1000.0,
@@ -168,21 +168,31 @@
             "max_open_positions": 10,
             "_desc_max_open_positions": "Максимум одновременно открытых позиций по этой стратегии (10 из 14 монет)",
             "sizing": {
-                "mode": "reinvest",
-                "_desc_mode": "Доступные режимы сайзинга: 'reinvest' (доля от текущего equity с реинвестированием) | 'fixed' (фиксированный объём в USDT без реинвестирования)",
-                "leverage_display": 20,
-                "_desc_leverage_display": "ТОЛЬКО ПОДСВЕТКА (в расчётах сайза НЕ участвует; на бирже задаётся вручную)",
+                "mode": "risk_parity_atr",
+                "_desc_mode": "Доступные режимы сайзинга: 'risk_parity_atr' (равный риск в $ до 5*ATR стопа, по образцу NVDA) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT)",
                 "reinvest": {
-                    "notional_equity_ratio": 0.12,
-                    "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.12 = 12% -> при $1,000 базовый сайз = $120; взято из среднего соотношения бэктеста)",
+                    "notional_equity_ratio": 0.22,
+                    "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.22 = 22% -> при $1,000 базовый сайз = $220)",
                     "apply_signal_multipliers": true,
                     "_desc_apply_signal_multipliers": "true = умножать базовый сайз на множители Маркова/ATR/BTC; false = входить строго ровно на equity * notional_equity_ratio"
                 },
                 "fixed": {
-                    "notional_usd": 120.0,
-                    "_desc_notional_usd": "Фиксированный базовый сайз 1 позиции в USDT (120.0 = $120 = 12% от стартовых $1,000; не зависит от PnL счёта)",
+                    "notional_usd": 220.0,
+                    "_desc_notional_usd": "Фиксированный базовый сайз 1 позиции в USDT (220.0 = $220; не зависит от PnL счёта)",
                     "apply_signal_multipliers": true,
                     "_desc_apply_signal_multipliers": "true = умножать fixed notional на множители Маркова/ATR/BTC; false = входить строго ровно на notional_usd"
+                },
+                "risk_parity_atr": {
+                    "risk_per_trade_usd": 25.0,
+                    "_desc_risk_per_trade_usd": "Фиксированный базовый риск до системного 5*ATR стопа на 1 сделку в USDT (25.0 = $25; доказанный максимум в рамках рисков на $1,000: сайз ~$210-$250 при 5*ATR=10-12%, 11d +$238.5 / DD 5.4%, 6M +101.4% / DD 17.1%, 5Y DD 44.8%). Работает при risk_per_trade_equity_ratio = null",
+                    "risk_per_trade_equity_ratio": null,
+                    "_desc_risk_per_trade_equity_ratio": "Опциональный автореинвест риска от текущего equity (null = выключен, берётся фиксированный risk_per_trade_usd; например 0.02 = 2.0% equity -> Calmar 0.98 / DD 43.7% или 0.025 = 2.5% equity -> 6M +153.4% / DD 49.8%)",
+                    "min_notional_usd": 100.0,
+                    "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (100.0 = $100; по образцу NVDA)",
+                    "max_notional_usd": 700.0,
+                    "_desc_max_notional_usd": "Максимальный защитный потолок объёма 1 позиции в USDT (700.0 = $700; по образцу NVDA)",
+                    "apply_signal_multipliers": true,
+                    "_desc_apply_signal_multipliers": "true = умножать базовый risk_parity сайз на множители уверенности Маркова/BTC/Funding (волатильностный vol_mult автоматически исключён, т.к. ATR уже в знаменателе стопа); false = чистый risk_parity без множителей"
                 }
             },
             "symbols": [

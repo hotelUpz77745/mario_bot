@@ -20,7 +20,8 @@
   "logging": {
     "level": "INFO",
     "_desc_level": "Доступные уровни логирования: 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR'",
-    "max_log_lines": 5000,
+    "max_log_lines": 15000,
+    "_desc_max_log_lines": "Максимум строк в файле logs/all.log перед ротацией (15000 строк = ~10-14 дней подробного аудит-лога)",
     "backup_count": 5,
     "log_to_console": true,
     "log_to_file": true
@@ -147,10 +148,10 @@
     "taker_fee_rate": 0.0005
   },
   "active_strategies": {
-    "_desc_sizing_guide": "Бумажная торговля (псевдоордера по живым тикам + системный триггер 5*ATR SL в игровой лупе 0.1с + 8h funding). Режимы сайзинга: 'reinvest' | 'fixed' (без плеча в расчётах).",
+    "_desc_sizing_guide": "Бумажная торговля (псевдоордера по живым тикам + 5*ATR SL + 1H Step-Down ATR Ratchet + 8h funding). Унифицированный сайзинг по образцу NVDA: 'risk_parity_atr' | 'reinvest' | 'fixed' (без leverage_display).",
     "markov_alpha_top14_paper": {
       "enabled": true,
-      "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
       "api_key_name": "PAPER_VIRTUAL_ACC1",
       "api_secret_name": "PAPER_VIRTUAL_SECRET1",
       "start_balance_usd": 1000.0,
@@ -158,21 +159,31 @@
       "max_open_positions": 10,
       "_desc_max_open_positions": "Максимум одновременно открытых позиций по этой стратегии (10 из 14 монет)",
       "sizing": {
-        "mode": "reinvest",
-        "_desc_mode": "Доступные режимы сайзинга: 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT)",
-        "leverage_display": 20,
-        "_desc_leverage_display": "ТОЛЬКО ПОДСВЕТКА (в расчётах сайза НЕ участвует)",
+        "mode": "risk_parity_atr",
+        "_desc_mode": "Доступные режимы сайзинга: 'risk_parity_atr' (равный риск в $ до 5*ATR стопа, по образцу NVDA) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT)",
         "reinvest": {
-          "notional_equity_ratio": 0.12,
-          "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.12 = 12% -> $120 при $1,000)",
+          "notional_equity_ratio": 0.22,
+          "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.22 = 22% -> $220 при $1,000)",
           "apply_signal_multipliers": true,
           "_desc_apply_signal_multipliers": "true = умножать на множители Маркова/ATR/BTC; false = строго equity * notional_equity_ratio"
         },
         "fixed": {
-          "notional_usd": 120.0,
-          "_desc_notional_usd": "Фиксированный базовый сайз 1 позиции в USDT (120.0 = $120 = 12% от стартовых $1,000)",
+          "notional_usd": 220.0,
+          "_desc_notional_usd": "Фиксированный базовый сайз 1 позиции в USDT (220.0 = $220)",
           "apply_signal_multipliers": true,
           "_desc_apply_signal_multipliers": "true = умножать на множители сигнала; false = строго ровно notional_usd"
+        },
+        "risk_parity_atr": {
+          "risk_per_trade_usd": 25.0,
+          "_desc_risk_per_trade_usd": "Фиксированный базовый риск до 5*ATR стопа на 1 сделку в USDT (25.0 = $25; максимум в рамках рисков на $1,000 -> сайз ~$210-$250; 11d +$238.5 / DD 5.4%, 6M +101.4%, 5Y DD 44.8%). Работает при risk_per_trade_equity_ratio = null",
+          "risk_per_trade_equity_ratio": null,
+          "_desc_risk_per_trade_equity_ratio": "Опциональный автореинвест риска как доля от текущего equity (null = выключен; например 0.02 = 2.0% equity -> Calmar 0.98 / DD 43.7% или 0.025 = 2.5% -> 6M +153.4% / DD 49.8%)",
+          "min_notional_usd": 100.0,
+          "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (100.0 = $100; по образцу NVDA)",
+          "max_notional_usd": 700.0,
+          "_desc_max_notional_usd": "Максимальный защитный потолок объёма 1 позиции в USDT (700.0 = $700; по образцу NVDA)",
+          "apply_signal_multipliers": true,
+          "_desc_apply_signal_multipliers": "true = умножать базовый risk_parity сайз на множители уверенности Маркова/BTC/Funding (vol_mult исключён, т.к. ATR уже в знаменателе); false = чистый risk_parity"
         }
       },
       "symbols": [

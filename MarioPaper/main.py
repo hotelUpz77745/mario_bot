@@ -35,6 +35,7 @@ def build_paper_cluster(
             runtime_store=runtime_store,
             analytics=analytics,
             on_trade_event=on_trade_alert,
+            max_open_positions=passport.capital.max_open_positions,
         )
 
     return MarioClusterRuntime.from_app_config(

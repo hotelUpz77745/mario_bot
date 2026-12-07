@@ -1,5 +1,5 @@
 # Path: MarioPaper/CORE/paper_broker.py
-# Role: Брокер бумажной торговли MarioPaper (псевдоордера, системные SL/TP в игровой лупе, 8h funding, MarioRuntimeStateStore)
+# Role: Брокер бумажной торговли MarioPaper (псевдоордера, системные SL/TP, живой MFE/MAE, аудит-логи, 8h funding)
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from MarioBot.c_log import UnifiedLogger
 from MarioBot.CORE.EXECUTION.base_broker import ExecutionBroker
 from MarioBot.CORE.EXECUTION.runtime_state_store import MarioRuntimeStateStore
 from MarioBot.CORE.models import ClosedTrade, OpenPosition, OrderPlan, SideType
+from MarioBot.CORE.SERVICES.audit_logger import MarioAuditLogger
 
 
 class PaperExecutionBroker(ExecutionBroker):
@@ -18,8 +19,8 @@ class PaperExecutionBroker(ExecutionBroker):
     Исполняет псевдоордера по живым тикам из общего IPC-стрима цен (без плеча в расчётах):
     - taker-комиссия (0.05%) + проскальзывание (0.01%) на вход и выход;
     - виртуальные SL и TP проверяются системным триггером check_virtual_triggers (в игровой лупе каждые ~0.1с);
-    - реальный 8h funding rate Binance по открытым позициям;
-    - пер-символьный рантайм через общий MarioRuntimeStateStore (CFG/runtime/<slot_id>/<sym>.json).
+    - живой трекинг MFE/MAE, накопленного фандинга и состояния трейлинг-храповика с атомарным сохранением;
+    - подробное аудит-логирование [ENTRY]/[FUNDING]/[EXIT] через MarioAuditLogger.
     """
 
     def __init__(
@@ -31,8 +32,10 @@ class PaperExecutionBroker(ExecutionBroker):
         runtime_store: MarioRuntimeStateStore,
         analytics: Optional[LiveAnalyticsManager] = None,
         on_trade_event: Optional[Callable[[str], None]] = None,
+        max_open_positions: Optional[int] = None,
     ):
         self.logger = UnifiedLogger("MarioPaperBroker")
+        self.audit = MarioAuditLogger(f"MarioPaper[{slot_id}]")
         self.start_balance_usd = float(start_balance_usd)
         self.taker_fee_rate = float(taker_fee_rate)
         self.slippage_rate = float(slippage_rate)
@@ -40,12 +43,30 @@ class PaperExecutionBroker(ExecutionBroker):
         self.runtime_store = runtime_store
         self.analytics = analytics
         self.on_trade_event = on_trade_event
+        self.max_open_positions = max_open_positions
 
         self.balance_usd: float = float(start_balance_usd)
         self.positions: Dict[str, OpenPosition] = {}
         self.last_prices: Dict[str, float] = {}
         self._last_funding_bucket: int = -1
         self._tracked_symbols: List[str] = []
+        self._pending_exit_details: Dict[str, str] = {}
+        self._dirty_extrema_symbols: set[str] = set()
+
+    def set_pending_exit_detail(self, symbol: str, detail: str) -> None:
+        self._pending_exit_details[symbol.upper().strip()] = str(detail)
+
+    def persist_position_state(self, symbol: str) -> None:
+        sym_u = symbol.upper().strip()
+        if sym_u in self.positions:
+            self._persist_symbol(sym_u)
+            self._dirty_extrema_symbols.discard(sym_u)
+
+    def flush_dirty_extrema(self) -> None:
+        for sym in list(self._dirty_extrema_symbols):
+            if sym in self.positions:
+                self._persist_symbol(sym)
+            self._dirty_extrema_symbols.discard(sym)
 
     def restore_and_sync(self, symbols: Sequence[str], fallback_sl_fn: Optional[object] = None) -> int:
         wanted = [s.upper().strip() for s in symbols]
@@ -65,6 +86,12 @@ class PaperExecutionBroker(ExecutionBroker):
         self.logger.info(
             f"[PAPER] Runtime restored: balance=${self.balance_usd:.2f}, open_positions={len(self.positions)}"
         )
+        for sym, pos in sorted(self.positions.items()):
+            self.logger.info(
+                f"[PAPER RESTORE] {sym} {pos.side} qty={pos.qty} in={pos.entry_price:.6g} "
+                f"SL={pos.stop_loss} eATR={pos.entry_atr} MFE=+{pos.mfe_pct:.2f}% MAE=-{pos.mae_pct:.2f}% "
+                f"trail={pos.trail_armed}(L{pos.trail_stage} stop={pos.trail_stop_price} ratchets={pos.ratchet_triggers_count})"
+            )
         return len(self.positions)
 
     def reconcile_positions(self, symbols: Sequence[str], fallback_sl_fn: Optional[object] = None) -> int:
@@ -77,10 +104,14 @@ class PaperExecutionBroker(ExecutionBroker):
         )
 
     def on_price_tick(self, symbol: str, price: float, event_time_ms: Optional[int] = None) -> None:
-        """Обновляет рыночную цену тика (проверка виртуальных SL/TP выполняется главной игровой лупой)."""
+        """Обновляет рыночную цену тика и O(1) экстремумы MFE/MAE открытой позиции (0 I/O на тик)."""
         if price <= 0.0:
             return
-        self.last_prices[symbol.upper().strip()] = float(price)
+        sym_u = symbol.upper().strip()
+        self.last_prices[sym_u] = float(price)
+        pos = self.positions.get(sym_u)
+        if pos is not None and pos.update_price_extremes(float(price)):
+            self._dirty_extrema_symbols.add(sym_u)
 
     def check_virtual_triggers(self, now_ms: Optional[int] = None) -> List[ClosedTrade]:
         """Системная проверка виртуальных SL и TP по живым ценам (вызывается в игровой лупе каждые ~0.1с)."""
@@ -91,13 +122,17 @@ class PaperExecutionBroker(ExecutionBroker):
             if px is None or px <= 0.0:
                 continue
             reason: Optional[str] = None
+            detail = ""
             if pos.stop_loss is not None:
                 if (pos.side == "LONG" and px <= pos.stop_loss) or (pos.side == "SHORT" and px >= pos.stop_loss):
                     reason = "STOP_LOSS"
+                    detail = f"tick={px:.6g} breached virtual_SL={pos.stop_loss:.6g}"
             if reason is None and pos.take_profit is not None:
                 if (pos.side == "LONG" and px >= pos.take_profit) or (pos.side == "SHORT" and px <= pos.take_profit):
                     reason = "TAKE_PROFIT"
+                    detail = f"tick={px:.6g} reached virtual_TP={pos.take_profit:.6g}"
             if reason is not None:
+                self._pending_exit_details[sym] = detail
                 exec_px = px * (1.0 - self.slippage_rate) if pos.side == "LONG" else px * (1.0 + self.slippage_rate)
                 closed.append(self._close_internal(sym, pos, exec_px, ts_ms, reason))
         return closed
@@ -111,7 +146,9 @@ class PaperExecutionBroker(ExecutionBroker):
         notional = pos.qty * px
         cashflow = (-notional * funding_rate) if pos.side == "LONG" else (notional * funding_rate)
         self.balance_usd += cashflow
+        pos.accrued_funding_usd += cashflow
         self._persist_symbol(sym_u)
+        self.audit.log_funding("PAPER", sym_u, pos.side, funding_rate, notional, cashflow, pos.accrued_funding_usd, self.balance_usd)
         if self.analytics is not None:
             self.analytics.record_funding(sym_u, cashflow, self.get_equity_usd())
         return cashflow
@@ -162,7 +199,7 @@ class PaperExecutionBroker(ExecutionBroker):
         fee = notional * self.taker_fee_rate
 
         self.balance_usd -= fee
-        self.positions[sym_u] = OpenPosition(
+        pos = OpenPosition(
             symbol=sym_u,
             side=plan.side,
             qty=plan.qty,
@@ -172,20 +209,39 @@ class PaperExecutionBroker(ExecutionBroker):
             take_profit=plan.take_profit,
             margin_used_usd=0.0,
             entry_fee_usd=fee,
+            entry_atr=plan.entry_atr,
+            mfe_price=fill_px,
+            mae_price=fill_px,
         )
+        self.positions[sym_u] = pos
         self._persist_symbol(sym_u)
+        eq_now = self.get_equity_usd()
+        port_risk_pct = (
+            (sum(p.open_risk_usd() for p in self.positions.values()) / eq_now) * 100.0 if eq_now > 0.0 else 0.0
+        )
         if self.analytics is not None:
-            self.analytics.update_open_positions(self.positions, self.last_prices, self.get_equity_usd())
+            self.analytics.update_open_positions(self.positions, self.last_prices, eq_now)
             self.analytics.flush()
+        self.audit.log_entry(
+            mode="PAPER",
+            plan=plan,
+            fill_px=fill_px,
+            fill_qty=plan.qty,
+            entry_fee_usd=fee,
+            equity_usd=eq_now,
+            open_count=len(self.positions),
+            max_open=self.max_open_positions,
+            portfolio_open_risk_pct=port_risk_pct,
+        )
         if self.on_trade_event is not None:
+            sl_pct = (abs(fill_px - plan.stop_loss) / fill_px * 100.0) if (plan.stop_loss and fill_px > 0) else 0.0
+            risk_usd = pos.open_risk_usd()
+            sz_mode = (plan.sizing_meta or {}).get("mode", "?")
             self.on_trade_event(
                 f"📥 <b>[PAPER] OPEN {sym_u} {plan.side}</b>\n"
-                f"Qty: <code>{plan.qty}</code> @ <code>{fill_px:.6g}</code> (Notional: <code>${notional:.2f}</code>)\n"
-                f"Virtual SL: <code>{plan.stop_loss}</code> | Virtual TP: <code>{plan.take_profit}</code>"
+                f"Qty: <code>{plan.qty}</code> @ <code>{fill_px:.6g}</code> (Notional: <code>${notional:.2f}</code> | Mode: <code>{sz_mode}</code>)\n"
+                f"Virtual SL: <code>{plan.stop_loss}</code> (<code>{sl_pct:.2f}%</code> / Risk: <code>${risk_usd:.2f}</code>)"
             )
-        self.logger.info(
-            f"[PAPER OPEN] {sym_u} {plan.side} qty={plan.qty} fill={fill_px:.6f} virtual_SL={plan.stop_loss}"
-        )
         return True
 
     def _close_internal(
@@ -196,7 +252,12 @@ class PaperExecutionBroker(ExecutionBroker):
         exit_ts_ms: int,
         reason: str,
     ) -> ClosedTrade:
+        eq_before = self.get_equity_usd()
+        pos.update_price_extremes(exit_px)
         del self.positions[symbol]
+        self._dirty_extrema_symbols.discard(symbol)
+        detail = self._pending_exit_details.pop(symbol, None)
+
         gross = ((exit_px - pos.entry_price) * pos.qty) if pos.side == "LONG" else ((pos.entry_price - exit_px) * pos.qty)
         exit_fee = (exit_px * pos.qty) * self.taker_fee_rate
         self.balance_usd += gross - exit_fee
@@ -219,16 +280,31 @@ class PaperExecutionBroker(ExecutionBroker):
             net_pnl_usd=net_pnl,
             exit_reason=reason,  # type: ignore[arg-type]
             margin_used_usd=0.0,
+            funding_usd=pos.accrued_funding_usd,
+            mfe_pct=pos.mfe_pct,
+            mfe_usd=pos.mfe_usd,
+            mae_pct=pos.mae_pct,
+            mae_usd=pos.mae_usd,
+            ratchet_triggers_count=pos.ratchet_triggers_count,
+            final_trail_stage=pos.trail_stage,
+            final_trail_stage_name=pos.trail_stage_name,
+            final_trail_stop=pos.trail_stop_price,
+            entry_atr=pos.entry_atr,
+            exit_detail=detail,
         )
+        eq_after = self.get_equity_usd()
         if self.analytics is not None:
-            self.analytics.record_closed_trade(trade, self.get_equity_usd())
+            self.analytics.record_closed_trade(trade, eq_after)
+        self.audit.log_exit("PAPER", trade, eq_before, eq_after, self.balance_usd)
         if self.on_trade_event is not None:
+            hold_h = max(0.0, (exit_ts_ms - pos.entry_ts_ms) / 3_600_000.0)
+            notional = max(1e-9, pos.qty * pos.entry_price)
+            net_tot = net_pnl + pos.accrued_funding_usd
+            net_pct = (net_tot / notional) * 100.0
             self.on_trade_event(
-                f"📤 <b>[PAPER] CLOSE {symbol} {pos.side}</b> ({reason})\n"
-                f"Вход: <code>{pos.entry_price:.6g}</code> → Выход: <code>{exit_px:.6g}</code>\n"
-                f"Net PnL: <b>${net_pnl:+.2f}</b> | Equity: <code>${self.get_equity_usd():,.2f}</code>"
+                f"📤 <b>[PAPER] CLOSE {symbol} {pos.side}</b> (<code>{reason}</code>)\n"
+                f"Вход: <code>{pos.entry_price:.6g}</code> → Выход: <code>{exit_px:.6g}</code> | Hold: <code>{hold_h:.1f}h</code>\n"
+                f"Net PnL: <b>${net_tot:+.2f}</b> (<code>{net_pct:+.2f}%</code> от ТВХ) | Equity: <code>${eq_after:,.2f}</code>\n"
+                f"Peak: <code>+{pos.mfe_pct:.2f}%</code> (<code>+${pos.mfe_usd:.2f}</code>) | DD: <code>-{pos.mae_pct:.2f}%</code> | Курки: <code>{pos.ratchet_triggers_count}</code>"
             )
-        self.logger.info(
-            f"[PAPER CLOSE] {symbol} {pos.side} exit={exit_px:.6f} reason={reason} net=${net_pnl:+.2f}"
-        )
         return trade

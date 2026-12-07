@@ -1,5 +1,5 @@
 # Path: MarioBot/ANALYTICS/live_analytics.py
-# Role: Полиморфный домен аналитики (единый для боевого MarioBot и бумажного MarioPaper)
+# Role: Полиморфный домен аналитики (единый для MarioBot и MarioPaper) с MFE/MAE, курками храповика и пер-монетной телеметрией
 
 from __future__ import annotations
 
@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from MarioBot.ANALYTICS.equity_trajectory import EquitySnapshotStore
+from MarioBot.ANALYTICS.position_telemetry import (
+    build_open_position_snapshot,
+    format_summary_telemetry_blocks,
+)
 from MarioBot.CORE.EXECUTION.runtime_state_store import atomic_write_json
 from MarioBot.CORE.models import ClosedTrade, OpenPosition
 
@@ -19,9 +23,9 @@ class LiveAnalyticsManager:
     """
     Универсальный полиморфный менеджер аналитики (PROD и PAPER):
     - ведёт analytics.json, trades_ledger.csv и читаемую сводку summary_report.txt;
-    - считает все ключевые метрики Mario: чистый PnL, ROI%, MaxDD (% и $), MinEq, Winrate, PF,
-      время в сделке (min/avg/max), средний профит ($ и %), лучшая/худшая сделка,
-      макс. исполненный SL% и макс. профитный ход TP%, разбивка по монетам и фандинг;
+    - считает все ключевые метрики Mario + подробную пер-позиционную/пер-монетную телеметрию:
+      плавающий пик (MFE), плавающая просадка (MAE), цены открытия/закрытия, продолжительность,
+      срабатывания курков трейлинг-храповика, чистый PnL в % от ТВХ и $, причины закрытия;
     - сохраняет состояние между перезапусками бота.
     """
 
@@ -83,11 +87,15 @@ class LiveAnalyticsManager:
                     loaded.setdefault("peak_realized_equity_usd", round(max(start_b, realized_eq), 4))
                     loaded.setdefault("min_equity_usd", round(min(start_b, cur_eq), 4))
                     loaded.setdefault("min_equity_ts_ms", loaded.get("updated_ts_ms", loaded.get("started_ts_ms", now_ms)))
+                    loaded.setdefault("recent_trades", [])
+                    loaded.setdefault("open_positions_detail", {})
                     loaded["peak_equity_usd"] = round(
                         max(float(loaded["peak_equity_usd"]), float(loaded["peak_realized_equity_usd"]), start_b), 4
                     )
                     for sym in symbols:
-                        loaded["per_coin"].setdefault(sym.upper(), self._empty_coin())
+                        coin = loaded["per_coin"].setdefault(sym.upper(), self._empty_coin())
+                        for k, v in self._empty_coin().items():
+                            coin.setdefault(k, v)
                     return loaded
             except Exception:
                 pass
@@ -133,6 +141,8 @@ class LiveAnalyticsManager:
             "open_shorts": 0,
             "open_portfolio_risk_pct": 0.0,
             "exit_reasons": {},
+            "recent_trades": [],
+            "open_positions_detail": {},
             "per_coin": {s.upper(): self._empty_coin() for s in symbols},
         }
 
@@ -147,6 +157,12 @@ class LiveAnalyticsManager:
             "fees_usd": 0.0,
             "funding_usd": 0.0,
             "sl_count": 0,
+            "max_mfe_pct": 0.0,
+            "max_mae_pct": 0.0,
+            "ratchet_triggers_total": 0,
+            "avg_hold_h": 0.0,
+            "_sum_hold_h": 0.0,
+            "exit_reasons": {},
             "active_side": None,
             "active_sl": None,
         }
@@ -185,7 +201,6 @@ class LiveAnalyticsManager:
             else (999.0 if float(st["gross_wins_usd"]) > 0.0 else 0.0)
         )
 
-        # Время в сделке и % хода от ТВХ
         hold_h = max(0.0, (trade.exit_ts_ms - trade.entry_ts_ms) / 3_600_000.0)
         st["_sum_hold_h"] = float(st["_sum_hold_h"]) + hold_h
         st["hold_avg_h"] = round(st["_sum_hold_h"] / st["trades_total"], 2)
@@ -193,6 +208,8 @@ class LiveAnalyticsManager:
         st["hold_max_h"] = round(max(float(st["hold_max_h"]), hold_h), 2)
 
         notional = max(1e-9, trade.qty * trade.entry_price)
+        net_total_usd = trade.net_pnl_usd + trade.funding_usd
+        net_pct_from_entry = (net_total_usd / notional) * 100.0
         trade_roi_pct = (trade.net_pnl_usd / notional) * 100.0
         st["_sum_trade_roi_pct"] = float(st["_sum_trade_roi_pct"]) + trade_roi_pct
         st["avg_trade_pnl_usd"] = round(float(st["realized_pnl_usd"]) / st["trades_total"], 2)
@@ -217,6 +234,8 @@ class LiveAnalyticsManager:
         ex_map[trade.exit_reason] = int(ex_map.get(trade.exit_reason, 0)) + 1
 
         coin = st["per_coin"].setdefault(sym_u, self._empty_coin())
+        for k, v in self._empty_coin().items():
+            coin.setdefault(k, v)
         coin["trades"] += 1
         if trade.net_pnl_usd > 0.0:
             coin["wins"] += 1
@@ -225,9 +244,51 @@ class LiveAnalyticsManager:
         coin["fees_usd"] = round(float(coin["fees_usd"]) + trade.fees_usd, 4)
         if trade.exit_reason == "STOP_LOSS":
             coin["sl_count"] += 1
+        coin["max_mfe_pct"] = round(max(float(coin["max_mfe_pct"]), trade.mfe_pct), 2)
+        coin["max_mae_pct"] = round(max(float(coin["max_mae_pct"]), trade.mae_pct), 2)
+        coin["ratchet_triggers_total"] = int(coin["ratchet_triggers_total"]) + int(trade.ratchet_triggers_count)
+        coin["_sum_hold_h"] = float(coin["_sum_hold_h"]) + hold_h
+        coin["avg_hold_h"] = round(coin["_sum_hold_h"] / coin["trades"], 2)
+        c_ex = coin["exit_reasons"]
+        c_ex[trade.exit_reason] = int(c_ex.get(trade.exit_reason, 0)) + 1
         coin["active_side"] = None
         coin["active_sl"] = None
         coin["unrealized_pnl_usd"] = 0.0
+
+        st.get("open_positions_detail", {}).pop(sym_u, None)
+
+        o_str = datetime.fromtimestamp(trade.entry_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        c_str = datetime.fromtimestamp(trade.exit_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        recent: List[Dict[str, Any]] = st.setdefault("recent_trades", [])
+        recent.append({
+            "open_utc": o_str,
+            "close_utc": c_str,
+            "symbol": sym_u,
+            "side": trade.side,
+            "qty": round(trade.qty, 6),
+            "notional_usd": round(notional, 2),
+            "entry_price": round(trade.entry_price, 6),
+            "exit_price": round(trade.exit_price, 6),
+            "hold_hours": round(hold_h, 2),
+            "mfe_pct": round(trade.mfe_pct, 2),
+            "mfe_usd": round(trade.mfe_usd, 2),
+            "mae_pct": round(trade.mae_pct, 2),
+            "mae_usd": round(trade.mae_usd, 2),
+            "ratchet_triggers_count": int(trade.ratchet_triggers_count),
+            "final_trail_stage": int(trade.final_trail_stage),
+            "final_trail_stage_name": trade.final_trail_stage_name,
+            "final_trail_stop": trade.final_trail_stop,
+            "fees_usd": round(trade.fees_usd, 4),
+            "funding_usd": round(trade.funding_usd, 4),
+            "net_pnl_usd": round(trade.net_pnl_usd, 4),
+            "net_total_usd": round(net_total_usd, 4),
+            "net_pct_from_entry": round(net_pct_from_entry, 2),
+            "move_pct": round(move_pct, 2),
+            "exit_reason": trade.exit_reason,
+            "exit_detail": trade.exit_detail,
+        })
+        if len(recent) > 100:
+            del recent[:-100]
 
         realized_eq = round(self.start_balance_usd + float(st["realized_pnl_usd"]) + float(st["total_funding_usd"]), 4)
         if realized_eq > float(st.get("peak_realized_equity_usd", self.start_balance_usd)):
@@ -236,7 +297,7 @@ class LiveAnalyticsManager:
         self.snapshot_store.record_snapshot(
             self.strategy_id, current_equity_usd, now_ms=trade.exit_ts_ms, force=True
         )
-        self._append_ledger_row(trade, move_pct, hold_h, current_equity_usd)
+        self._append_ledger_row(trade, move_pct, net_pct_from_entry, hold_h, current_equity_usd)
         self.flush()
 
     def update_open_positions(
@@ -246,10 +307,12 @@ class LiveAnalyticsManager:
         current_equity_usd: float,
     ) -> None:
         st = self.state
+        now_ms = int(time.time() * 1000)
         longs = 0
         shorts = 0
         total_unr = 0.0
         open_risk_usd = 0.0
+        open_detail: Dict[str, Dict[str, Any]] = {}
 
         active_syms = set(open_positions.keys())
         for sym, c in st["per_coin"].items():
@@ -267,11 +330,11 @@ class LiveAnalyticsManager:
                 longs += 1
             else:
                 shorts += 1
-            if pos.stop_loss is not None:
-                open_risk_usd += abs(pos.entry_price - pos.stop_loss) * pos.qty
+            open_risk_usd += pos.open_risk_usd()
+            open_detail[sym_u] = build_open_position_snapshot(pos, px, now_ms)
             coin = st["per_coin"].setdefault(sym_u, self._empty_coin())
             coin["active_side"] = pos.side
-            coin["active_sl"] = pos.stop_loss
+            coin["active_sl"] = pos.effective_stop_price()
             coin["unrealized_pnl_usd"] = round(unr, 4)
 
         st["open_longs"] = longs
@@ -280,6 +343,7 @@ class LiveAnalyticsManager:
         st["open_portfolio_risk_pct"] = (
             round((open_risk_usd / current_equity_usd) * 100.0, 2) if current_equity_usd > 0.0 else 0.0
         )
+        st["open_positions_detail"] = open_detail
         self._update_equity_extrema(current_equity_usd)
 
     def update_live_equity(self, current_equity_usd: float, now_ms: Optional[int] = None) -> bool:
@@ -296,11 +360,6 @@ class LiveAnalyticsManager:
         now_ms: Optional[int] = None,
         has_open_positions: bool = False,
     ) -> None:
-        """
-        Вызывается из game_loop_step на каждом тике (0 I/O в штатном режиме):
-        - при наличии открытых позиций мгновенно ловит плавающий ATH / MinEq и сбрасывает на диск не чаще раза в 5с;
-        - раз в 5 минут сохраняет слепок в EquitySnapshotStore для графика кривой эквити.
-        """
         ts_ms = int(now_ms) if now_ms is not None else int(time.time() * 1000)
         if has_open_positions:
             extrema_changed = self.update_live_equity(current_equity_usd, now_ms=ts_ms)
@@ -338,7 +397,6 @@ class LiveAnalyticsManager:
         st["updated_ts_ms"] = ts_ms
 
     def read_ledger_equity_points(self) -> List[Tuple[int, float]]:
-        """Читает исторические точки (CloseUTC -> ts_ms, EquityUSD) из CSV-леджера (delimiter=';')."""
         if not self.ledger_path.exists():
             return []
         points: List[Tuple[int, float]] = []
@@ -367,22 +425,36 @@ class LiveAnalyticsManager:
         points.sort(key=lambda x: x[0])
         return points
 
-    def _append_ledger_row(self, trade: ClosedTrade, move_pct: float, hold_h: float, eq_after: float) -> None:
+    def _append_ledger_row(
+        self,
+        trade: ClosedTrade,
+        move_pct: float,
+        net_pct_from_entry: float,
+        hold_h: float,
+        eq_after: float,
+    ) -> None:
         is_new = not self.ledger_path.exists()
+        notional = trade.qty * trade.entry_price
         with self.ledger_path.open("a", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh, delimiter=";")
             if is_new:
                 w.writerow([
-                    "OpenUTC", "CloseUTC", "Symbol", "Side", "Qty", "Entry", "Exit",
-                    "MovePct", "HoldHours", "Reason", "FeesUSD", "NetPnLUSD", "EquityUSD",
+                    "OpenUTC", "CloseUTC", "Symbol", "Side", "Qty", "Entry", "Exit", "NotionalUSD",
+                    "MovePct", "NetPctFromEntry", "HoldHours", "Reason",
+                    "MFE_Pct", "MFE_USD", "MAE_Pct", "MAE_USD",
+                    "RatchetTriggers", "TrailStage", "TrailStop",
+                    "FeesUSD", "FundingUSD", "NetPnLUSD", "EquityUSD",
                 ])
             o_str = datetime.fromtimestamp(trade.entry_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             c_str = datetime.fromtimestamp(trade.exit_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             w.writerow([
                 o_str, c_str, trade.symbol, trade.side, round(trade.qty, 6),
-                round(trade.entry_price, 6), round(trade.exit_price, 6),
-                round(move_pct, 2), round(hold_h, 2), trade.exit_reason,
-                round(trade.fees_usd, 4), round(trade.net_pnl_usd, 4), round(eq_after, 4),
+                round(trade.entry_price, 6), round(trade.exit_price, 6), round(notional, 2),
+                round(move_pct, 2), round(net_pct_from_entry, 2), round(hold_h, 2), trade.exit_reason,
+                round(trade.mfe_pct, 2), round(trade.mfe_usd, 2), round(trade.mae_pct, 2), round(trade.mae_usd, 2),
+                int(trade.ratchet_triggers_count), int(trade.final_trail_stage),
+                round(trade.final_trail_stop, 6) if trade.final_trail_stop is not None else "",
+                round(trade.fees_usd, 4), round(trade.funding_usd, 4), round(trade.net_pnl_usd, 4), round(eq_after, 4),
             ])
 
     def render_summary_text(self) -> str:
@@ -406,6 +478,7 @@ class LiveAnalyticsManager:
             f"| MaxTP%: {st['max_tp_move_pct']:+.2f}% | MaxSL%: -{st['max_sl_exec_pct']:.2f}%",
             f"Open: {st['open_longs']}L / {st['open_shorts']}S | OpenRisk: {st['open_portfolio_risk_pct']:.2f}%",
         ]
+        lines.extend(format_summary_telemetry_blocks(st))
         return "\n".join(lines) + "\n"
 
     def flush(self) -> None:

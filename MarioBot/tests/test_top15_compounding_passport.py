@@ -78,18 +78,22 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         self.assertNotIn("DOTUSDT", passport.symbols)
         self.assertEqual(passport.timeframe, "4h")
         self.assertAlmostEqual(passport.capital.start_balance_usd, 1000.0)
-        self.assertEqual(passport.capital.sizing_mode, "reinvest")
-        self.assertEqual(passport.capital.leverage, 20)
+        self.assertEqual(passport.capital.sizing_mode, "risk_parity_atr")
+        self.assertIsNone(passport.capital.leverage)
         self.assertEqual(passport.capital.max_open_positions, 10)
-        self.assertAlmostEqual(passport.capital.reinvest_notional_equity_ratio or 0.0, 0.12)
-        self.assertAlmostEqual(passport.capital.fixed_notional_usd or 0.0, 120.0)
+        self.assertAlmostEqual(passport.capital.risk_parity_risk_per_trade_usd or 0.0, 25.0)
+        self.assertIsNone(passport.capital.risk_parity_risk_equity_ratio)
+        self.assertAlmostEqual(passport.capital.risk_parity_min_notional_usd or 0.0, 100.0)
+        self.assertAlmostEqual(passport.capital.risk_parity_max_notional_usd or 0.0, 700.0)
+        self.assertAlmostEqual(passport.capital.reinvest_notional_equity_ratio or 0.0, 0.22)
+        self.assertAlmostEqual(passport.capital.fixed_notional_usd or 0.0, 220.0)
         self.assertTrue(bool(passport.signal.params["exit_on_sideways"]))
         self.assertEqual(int(passport.signal.params["recalibrate_interval_days"]), 3)
         self.assertAlmostEqual(float(passport.signal.params["atr_sl_mult"]), 5.0)
         self.assertEqual(passport.market_sentinel.benchmark_symbol, "BTCUSDT")
         self.assertTrue(passport.portfolio_risk.enabled)
         self.assertEqual(passport.portfolio_risk.max_same_side_positions, 5)
-        self.assertAlmostEqual(passport.portfolio_risk.max_portfolio_risk_ratio or 0.0, 0.10)
+        self.assertAlmostEqual(passport.portfolio_risk.max_portfolio_risk_ratio or 0.0, 0.18)
         self.assertTrue(passport.portfolio_risk.funding_guard_enabled)
 
         orch, _agg = build_prod_runtime()
@@ -166,7 +170,7 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
             if plan is not None:
                 opened += 1
 
-        # 5 LONG (same_side=5) + 4 SHORT (при 12% сайзе и 10% стопе риск 1 сделки = 1.2% -> 9 сделок не превышают 10% до 9-й -> 8 сделок!)
+        # 5 LONG (same_side=5) + SHORTs до исчерпания 18% портфельного риск-бюджета ($25/сделку = 2.5% -> 5L + 3S = 8 сделок!)
         self.assertEqual(sum(1 for p in broker.positions.values() if p.side == "LONG"), 5)
         self.assertGreaterEqual(opened, 7)
         self.assertLessEqual(opened, 9)
@@ -189,7 +193,7 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         c13 = Candle("SOLUSDT", pos.entry_ts_ms + 13 * 86_400_000 - 14_400_000, pos.entry_ts_ms + 13 * 86_400_000, 102.0, 103.0, 101.0, 102.0, 100.0)
         c14 = Candle("SOLUSDT", pos.entry_ts_ms + 14 * 86_400_000 - 14_400_000, pos.entry_ts_ms + 14 * 86_400_000, 102.0, 103.0, 101.0, 102.0, 100.0)
         self.assertIsNone(pl_v3.check_exit("SOLUSDT", c13, pos))
-        self.assertEqual(pl_v3.check_exit("SOLUSDT", c14, pos), "SIGNAL_EXIT")
+        self.assertEqual(pl_v3.check_exit("SOLUSDT", c14, pos), "TIME_STOP_EXIT")
 
         # 2. V1 Stale Drift (в artifacts): прогреваем ATR=2.0 -> на 8д при +1.0 (0.5*ATR) закрывает, при +5.0 (2.5*ATR) держит
         p_v1 = StrictConfigLoader.load_strategy_passport(
@@ -201,7 +205,7 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         c8_drift = Candle("SOLUSDT", pos.entry_ts_ms + 8 * 86_400_000 - 14_400_000, pos.entry_ts_ms + 8 * 86_400_000, 101.0, 101.5, 100.5, 101.0, 10.0)
         c8_trend = Candle("SOLUSDT", pos.entry_ts_ms + 8 * 86_400_000 - 14_400_000, pos.entry_ts_ms + 8 * 86_400_000, 105.0, 106.0, 104.5, 105.0, 10.0)
         self.assertIsNone(pl_v1.check_exit("SOLUSDT", c8_trend, pos))
-        self.assertEqual(pl_v1.check_exit("SOLUSDT", c8_drift, pos), "SIGNAL_EXIT")
+        self.assertEqual(pl_v1.check_exit("SOLUSDT", c8_drift, pos), "STALE_DRIFT_EXIT")
 
         # 3. V2 Profit-Activated Trail (+10*ATR -> trail 3.5*ATR): при ATR=2.0 активация на 120.0, откат ниже 125 - 7 = 118 -> выход
         p_v2 = StrictConfigLoader.load_strategy_passport(
@@ -213,7 +217,7 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         c_arm = Candle("SOLUSDT", pos.entry_ts_ms + 14_400_000, pos.entry_ts_ms + 28_800_000, 118.0, 125.0, 118.0, 124.0, 10.0)
         c_hit = Candle("SOLUSDT", pos.entry_ts_ms + 28_800_000, pos.entry_ts_ms + 43_200_000, 123.0, 123.0, 117.0, 117.5, 10.0)
         self.assertIsNone(pl_v2.check_exit("SOLUSDT", c_arm, pos))
-        self.assertEqual(pl_v2.check_exit("SOLUSDT", c_hit, pos), "SIGNAL_EXIT")
+        self.assertEqual(pl_v2.check_exit("SOLUSDT", c_hit, pos), "PROFIT_TRAIL")
 
 
 if __name__ == "__main__":

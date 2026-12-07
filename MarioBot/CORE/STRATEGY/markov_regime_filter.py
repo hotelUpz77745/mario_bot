@@ -61,6 +61,8 @@ class MarkovRegimeFilter:
         self._current_day_close: Dict[str, float] = {}
         self._daily_closes: Dict[str, List[float]] = {}
         self._daily_states: Dict[str, List[int]] = {}
+        self._cached_p_mat: Dict[str, Tuple[int, List[List[float]]]] = {}
+        self._inc_counts: Dict[str, List[List[float]]] = {}
 
     def update(self, symbol: str, candle: Candle) -> None:
         if not self.cfg.enabled:
@@ -100,21 +102,36 @@ class MarkovRegimeFilter:
         else:
             state = _SIDEWAYS
 
-        self._daily_states[symbol].append(state)
+        st_list = self._daily_states[symbol]
+        if self.cfg.transition_window_days is None and st_list:
+            counts = self._inc_counts.get(symbol)
+            if counts is None:
+                a = self.cfg.laplace_alpha
+                counts = [[a, a, a] for _ in range(3)]
+                self._inc_counts[symbol] = counts
+            counts[st_list[-1]][state] += 1.0
+        st_list.append(state)
 
-    def _build_transition_matrix(self, states: List[int]) -> List[List[float]]:
-        alpha = self.cfg.laplace_alpha
-        counts = [[alpha, alpha, alpha] for _ in range(3)]
-
+    def _build_transition_matrix(self, symbol: str, states: List[int]) -> List[List[float]]:
+        n = len(states)
+        cached = self._cached_p_mat.get(symbol)
+        if cached is not None and cached[0] == n:
+            return cached[1]
         win = self.cfg.transition_window_days
-        seq = states[-win:] if (win is not None and len(states) > win) else states
-        for i in range(len(seq) - 1):
-            counts[seq[i]][seq[i + 1]] += 1.0
+        if win is None and symbol in self._inc_counts:
+            counts = self._inc_counts[symbol]
+        else:
+            alpha = self.cfg.laplace_alpha
+            counts = [[alpha, alpha, alpha] for _ in range(3)]
+            seq = states[-win:] if (win is not None and n > win) else states
+            for i in range(len(seq) - 1):
+                counts[seq[i]][seq[i + 1]] += 1.0
 
         probs: List[List[float]] = []
         for row in counts:
             total = row[0] + row[1] + row[2]
             probs.append([row[0] / total, row[1] / total, row[2] / total])
+        self._cached_p_mat[symbol] = (n, probs)
         return probs
 
     def evaluate(self, symbol: str, side: SideType) -> MarkovDecision:
@@ -138,7 +155,7 @@ class MarkovRegimeFilter:
             )
 
         cur_state = states[-1]
-        p_mat = self._build_transition_matrix(states)
+        p_mat = self._build_transition_matrix(symbol, states)
         p_k = _matpow_3x3(p_mat, self.cfg.forecast_horizon_days)
 
         p_bull = p_k[cur_state][_BULL]

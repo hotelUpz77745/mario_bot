@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict, List, Optional
 from MarioBot.CORE.config_loader import MarketSentinelConfig
 from MarioBot.CORE.models import Candle, SideType
 from MarioBot.CORE.STRATEGY._indicators import IncrementalADX, IncrementalEMA
@@ -33,6 +33,10 @@ class MarketSentinel:
         self._btc_last_day: int = -1
         self._btc_day_close: float = 0.0
         self.btc_regime: str = "WARMING"
+        self.last_btc_ret_pct: float = 0.0
+        self.last_btc_ema: Optional[float] = None
+        self.last_btc_adx: Optional[float] = None
+        self.last_btc_day_committed: bool = False
 
         self._sym_adxs: Dict[str, IncrementalADX] = {
             sym: IncrementalADX(cfg.breadth_adx_period) for sym in symbols
@@ -46,6 +50,9 @@ class MarketSentinel:
         adx_val = self._btc_adx.update(candle)
 
         day_idx = (candle.close_ts_ms - 1) // 86_400_000
+        self.last_btc_day_committed = False
+        self.last_btc_ema = ema_val
+        self.last_btc_adx = adx_val
         if self._btc_last_day < 0:
             self._btc_last_day = day_idx
             self._btc_day_close = candle.close
@@ -53,6 +60,7 @@ class MarketSentinel:
             self._btc_daily_closes.append(self._btc_day_close)
             self._btc_last_day = day_idx
             self._btc_day_close = candle.close
+            self.last_btc_day_committed = True
         else:
             self._btc_day_close = candle.close
 
@@ -63,6 +71,7 @@ class MarketSentinel:
 
         prev_px = self._btc_daily_closes[-req]
         ret = ((self._btc_daily_closes[-1] - prev_px) / prev_px) if prev_px > 0.0 else 0.0
+        self.last_btc_ret_pct = ret * 100.0
 
         if adx_val < self.cfg.btc_chop_adx_threshold:
             self.btc_regime = "CHOP"

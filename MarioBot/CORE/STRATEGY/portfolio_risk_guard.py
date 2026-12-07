@@ -65,8 +65,8 @@ class PortfolioRiskGuard:
                 continue
             if pos.side == side:
                 same_side += 1
-            if pos.stop_loss is not None and pos.qty > 0.0:
-                open_risk_usd += abs(pos.entry_price - pos.stop_loss) * pos.qty
+            if pos.qty > 0.0:
+                open_risk_usd += pos.open_risk_usd()
 
         open_risk_ratio = (open_risk_usd / equity_usd) if equity_usd > 0.0 else 0.0
 

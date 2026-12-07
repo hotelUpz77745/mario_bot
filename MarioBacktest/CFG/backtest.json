@@ -3,7 +3,7 @@
         "bot_dir": "../MarioBot",
         "cache_1m_dir": "DATA/cache_1m",
         "extra_cache_dirs": [
-            "../../../CHERRY_ROD/CherryRodBacktest/DATA/cache_1m"
+            "../../CHERRY_ROD/CherryRodBacktest/DATA/cache_1m"
         ],
         "reports_dir": "REPORTS"
     },

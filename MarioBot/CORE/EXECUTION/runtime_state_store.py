@@ -35,6 +35,21 @@ def default_symbol_runtime(symbol: str, slot_id: str) -> Dict[str, Any]:
         "stop_loss": None,
         "take_profit": None,
         "entry_fee_usd": 0.0,
+        "entry_atr": None,
+        "mfe_price": None,
+        "mfe_pct": 0.0,
+        "mfe_usd": 0.0,
+        "mae_price": None,
+        "mae_pct": 0.0,
+        "mae_usd": 0.0,
+        "accrued_funding_usd": 0.0,
+        "trail_armed": False,
+        "trail_stage": 0,
+        "trail_stage_name": None,
+        "trail_stop_price": None,
+        "trail_step_atr": None,
+        "ratchet_triggers_count": 0,
+        "trail_state_blob": {},
         "last_updated_ts_ms": 0,
     }
 
@@ -52,6 +67,21 @@ def position_to_runtime_dict(pos: OpenPosition, slot_id: str, now_ms: Optional[i
         "stop_loss": float(pos.stop_loss) if pos.stop_loss is not None else None,
         "take_profit": float(pos.take_profit) if pos.take_profit is not None else None,
         "entry_fee_usd": float(pos.entry_fee_usd),
+        "entry_atr": float(pos.entry_atr) if pos.entry_atr is not None else None,
+        "mfe_price": float(pos.mfe_price) if pos.mfe_price is not None else None,
+        "mfe_pct": round(float(pos.mfe_pct), 4),
+        "mfe_usd": round(float(pos.mfe_usd), 4),
+        "mae_price": float(pos.mae_price) if pos.mae_price is not None else None,
+        "mae_pct": round(float(pos.mae_pct), 4),
+        "mae_usd": round(float(pos.mae_usd), 4),
+        "accrued_funding_usd": round(float(pos.accrued_funding_usd), 6),
+        "trail_armed": bool(pos.trail_armed),
+        "trail_stage": int(pos.trail_stage),
+        "trail_stage_name": str(pos.trail_stage_name) if pos.trail_stage_name is not None else None,
+        "trail_stop_price": float(pos.trail_stop_price) if pos.trail_stop_price is not None else None,
+        "trail_step_atr": float(pos.trail_step_atr) if pos.trail_step_atr is not None else None,
+        "ratchet_triggers_count": int(pos.ratchet_triggers_count),
+        "trail_state_blob": dict(pos.trail_state_blob) if isinstance(pos.trail_state_blob, dict) else {},
         "last_updated_ts_ms": ts,
     }
 
@@ -136,6 +166,7 @@ class MarioRuntimeStateStore:
                     side = str(data["side"]).upper()
                     if side not in ("LONG", "SHORT"):
                         raise ValueError(f"Invalid side: {side}")
+                    blob = data.get("trail_state_blob")
                     out[sym] = OpenPosition(
                         symbol=sym,
                         side=side,  # type: ignore[arg-type]
@@ -146,6 +177,27 @@ class MarioRuntimeStateStore:
                         take_profit=float(data["take_profit"]) if data.get("take_profit") is not None else None,
                         margin_used_usd=0.0,
                         entry_fee_usd=float(data.get("entry_fee_usd", 0.0)),
+                        entry_atr=float(data["entry_atr"]) if data.get("entry_atr") is not None else None,
+                        mfe_price=float(data["mfe_price"]) if data.get("mfe_price") is not None else None,
+                        mfe_pct=float(data.get("mfe_pct", 0.0)),
+                        mfe_usd=float(data.get("mfe_usd", 0.0)),
+                        mae_price=float(data["mae_price"]) if data.get("mae_price") is not None else None,
+                        mae_pct=float(data.get("mae_pct", 0.0)),
+                        mae_usd=float(data.get("mae_usd", 0.0)),
+                        accrued_funding_usd=float(data.get("accrued_funding_usd", 0.0)),
+                        trail_armed=bool(data.get("trail_armed", False)),
+                        trail_stage=int(data.get("trail_stage", 0)),
+                        trail_stage_name=(
+                            str(data["trail_stage_name"]) if data.get("trail_stage_name") is not None else None
+                        ),
+                        trail_stop_price=(
+                            float(data["trail_stop_price"]) if data.get("trail_stop_price") is not None else None
+                        ),
+                        trail_step_atr=(
+                            float(data["trail_step_atr"]) if data.get("trail_step_atr") is not None else None
+                        ),
+                        ratchet_triggers_count=int(data.get("ratchet_triggers_count", 0)),
+                        trail_state_blob=dict(blob) if isinstance(blob, dict) else {},
                     )
             except Exception as exc:
                 self.logger.warning(f"[{slot_id}] Corrupt runtime file {path.name} ({exc}); resetting to default")

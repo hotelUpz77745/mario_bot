@@ -120,6 +120,18 @@ class BinanceFundingRateParser:
             npz = np.load(cpath)
             ts_arr = npz["ts_ms"].astype(np.int64)
             rt_arr = npz["rate"].astype(np.float64)
+            if ts_arr.shape[0] > 0 and int(ts_arr[-1]) < (int(end_ms) - 8 * 3_600_000):
+                t_r, r_r = self._download_rest_tail(sym, int(ts_arr[-1]) + 1, int(end_ms))
+                if t_r:
+                    ts_arr = np.concatenate([ts_arr, np.asarray(t_r, dtype=np.int64)])
+                    rt_arr = np.concatenate([rt_arr, np.asarray(r_r, dtype=np.float64)])
+                    order = np.argsort(ts_arr, kind="mergesort")
+                    ts_arr, rt_arr = ts_arr[order], rt_arr[order]
+                    uniq = np.empty(ts_arr.shape[0], dtype=bool)
+                    uniq[0] = True
+                    uniq[1:] = ts_arr[1:] != ts_arr[:-1]
+                    ts_arr, rt_arr = ts_arr[uniq], rt_arr[uniq]
+                    np.savez_compressed(cpath, ts_ms=ts_arr, rate=rt_arr)
             mask = (ts_arr >= start_ms) & (ts_arr <= end_ms)
             return ts_arr[mask], rt_arr[mask]
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+import json
 import urllib.error
 import urllib.request
 import zipfile
@@ -16,6 +17,7 @@ import numpy as np
 
 
 VISION_BASE_URL = "https://data.binance.vision"
+FAPI_KLINES_URL = "https://fapi.binance.com/fapi/v1/klines"
 
 
 @dataclass
@@ -175,9 +177,40 @@ class BinanceVision1mParser:
         with np.load(path, allow_pickle=False) as data:
             return data["ts_ms"].astype(np.int64), data["ohlcv"].astype(np.float64)
 
+    def _fetch_daily_from_rest(self, symbol: str, day_iso: str) -> Tuple[np.ndarray, np.ndarray]:
+        """Фоллбек загрузки 1m свечей через fapi.binance.com, если на Binance Vision ещё нет архива дня."""
+        sym = symbol.upper().strip()
+        d = date.fromisoformat(day_iso)
+        start_ms = int(datetime(d.year, d.month, d.day, tzinfo=timezone.utc).timestamp() * 1000)
+        end_ms = start_ms + 86_400_000 - 1
+        ts_list: List[int] = []
+        ohlcv_list: List[Tuple[float, float, float, float, float]] = []
+        cursor = start_ms
+        while cursor <= end_ms:
+            url = f"{FAPI_KLINES_URL}?symbol={sym}&interval=1m&startTime={cursor}&endTime={end_ms}&limit=1500"
+            raw = self._download_bytes(url)
+            if not raw:
+                break
+            rows = json.loads(raw.decode("utf-8"))
+            if not rows:
+                break
+            last_t = cursor
+            for r in rows:
+                t = int(r[0])
+                ts_list.append(t)
+                ohlcv_list.append((float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])))
+                last_t = t
+            if len(rows) < 1500 or last_t <= cursor:
+                break
+            cursor = last_t + 60_000
+        if not ts_list:
+            return np.empty(0, dtype=np.int64), np.empty((0, 5), dtype=np.float64)
+        return np.asarray(ts_list, dtype=np.int64), np.asarray(ohlcv_list, dtype=np.float64)
+
     def _fetch_unit(self, kind: str, symbol: str, key: str) -> Tuple[str, str, str, bool]:
         fname = f"{symbol.upper()}_1m_{kind}_{key}.npz"
-        if self._find_existing_file(fname) is not None:
+        today_iso = datetime.now(timezone.utc).date().isoformat()
+        if not (kind == "D" and key == today_iso) and self._find_existing_file(fname) is not None:
             return kind, symbol, key, True
 
         url = (
@@ -187,6 +220,11 @@ class BinanceVision1mParser:
         )
         raw = self._download_bytes(url)
         if raw is None:
+            if kind == "D":
+                ts_ms, ohlcv = self._fetch_daily_from_rest(symbol, key)
+                if ts_ms.shape[0] > 0:
+                    self._save_npz(self.cache_dir / fname, ts_ms, ohlcv)
+                    return kind, symbol, key, True
             return kind, symbol, key, False
         ts_ms, ohlcv = parse_kline_zip_bytes(raw)
         self._save_npz(self.cache_dir / fname, ts_ms, ohlcv)
@@ -217,7 +255,7 @@ class BinanceVision1mParser:
                     monthly_jobs.append(("M", sym_u, ym))
                 else:
                     for d_iso in days_by_month[ym]:
-                        if self._find_existing_file(f"{sym_u}_1m_D_{d_iso}.npz") is None:
+                        if d_iso == today_utc.isoformat() or self._find_existing_file(f"{sym_u}_1m_D_{d_iso}.npz") is None:
                             daily_jobs.append(("D", sym_u, d_iso))
 
         fallback_months: List[Tuple[str, str]] = []

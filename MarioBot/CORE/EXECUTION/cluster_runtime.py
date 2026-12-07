@@ -41,6 +41,7 @@ class StrategySlot:
     timeline: LiveRingFeatureTimeline
     analytics: LiveAnalyticsManager
     aggregator: CandleAggregator
+    aggregator_1h: CandleAggregator = dataclasses.field(default_factory=lambda: CandleAggregator("1h"))
 
 
 class MarioClusterRuntime:
@@ -189,28 +190,14 @@ class MarioClusterRuntime:
         # 0. Настройка файлового логирования (logs/all.log с ротацией)
         logs_dir = (app_dir / str(app_cfg["paths"]["logs_dir"])).resolve()
         if configure_logs:
-            log_cfg = app_cfg["logging"]
+            lc = app_cfg["logging"]
             configure_file_logging(
-                logs_dir=logs_dir,
-                level=str(log_cfg["level"]),
-                max_log_lines=int(log_cfg["max_log_lines"]),
-                backup_count=int(log_cfg["backup_count"]),
-                log_to_console=bool(log_cfg["log_to_console"]),
-                log_to_file=bool(log_cfg["log_to_file"]),
+                logs_dir, str(lc["level"]), int(lc["max_log_lines"]), int(lc["backup_count"]),
+                bool(lc["log_to_console"]), bool(lc["log_to_file"]),
             )
-
-        # 1. Спецификации из суточного кэша
         sc = app_cfg["specs_cache"]
-        cache_path = (app_dir / str(sc["path"])).resolve()
-        spec_manager = SpecManager.from_cache_file(
-            cache_path=cache_path,
-            ttl_sec=float(sc["ttl_sec"]),
-            auto_refresh=False,
-        )
-
-        # 2. Пер-символьный менеджер рантайма (CFG/runtime/<slot>/<sym>.json)
-        runtime_dir = (app_dir / str(app_cfg["paths"]["runtime_dir"])).resolve()
-        runtime_store = MarioRuntimeStateStore(runtime_dir=runtime_dir)
+        spec_manager = SpecManager.from_cache_file((app_dir / str(sc["path"])).resolve(), float(sc["ttl_sec"]), False)
+        runtime_store = MarioRuntimeStateStore(runtime_dir=(app_dir / str(app_cfg["paths"]["runtime_dir"])).resolve())
 
         # 3. Активные стратегии (мультиаккаунт + двухрежимный сайзинг reinvest/fixed без плеча)
         strategies_dir = (bot_root_dir / str(app_cfg["paths"]["strategies_dir"])).resolve()
@@ -287,6 +274,7 @@ class MarioClusterRuntime:
                     runtime_store=runtime_store,
                     analytics=analytics,
                     on_trade_event=_on_trade_alert,
+                    max_open_positions=passport.capital.max_open_positions,
                 )
 
             orchestrator = TradeEngineOrchestrator(passport=passport, spec_manager=spec_manager, broker=broker)
@@ -296,14 +284,8 @@ class MarioClusterRuntime:
 
             slots.append(
                 StrategySlot(
-                    slot_id=str(slot_id),
-                    api_key_name=api_key_name,
-                    passport=passport,
-                    broker=broker,
-                    orchestrator=orchestrator,
-                    timeline=LiveRingFeatureTimeline(symbols=tracked),
-                    analytics=analytics,
-                    aggregator=CandleAggregator(passport.timeframe),
+                    str(slot_id), api_key_name, passport, broker, orchestrator,
+                    LiveRingFeatureTimeline(symbols=tracked), analytics, CandleAggregator(passport.timeframe),
                 )
             )
 
@@ -330,19 +312,7 @@ class MarioClusterRuntime:
         public_rest = BinanceFuturesRestClient(
             cfg=bf_cfg, api_key_name="PUBLIC", api_secret_name="PUBLIC", api_key="", api_secret="", transport=rest_transport
         )
-        rt = cls(
-            mode=mode_u,
-            app_cfg=app_cfg,
-            app_cfg_path=app_cfg_path,
-            app_dir=app_dir,
-            bot_root_dir=bot_root_dir,
-            specs_manager=spec_manager,
-            runtime_store=runtime_store,
-            slots=slots,
-            price_hub=price_hub,
-            public_rest=public_rest,
-            tg_adapter=tg_adapter,
-        )
+        rt = cls(mode_u, app_cfg, app_cfg_path, app_dir, bot_root_dir, spec_manager, runtime_store, slots, price_hub, public_rest, tg_adapter)
         runtime_ref[0] = rt
         rt.armor = MarioOperationalArmor.from_app_config(
             app_cfg=app_cfg,
@@ -410,6 +380,14 @@ class MarioClusterRuntime:
                 slot.broker.restore_and_sync(slot.passport.symbols, fallback_sl_fn=self._build_fallback_sl_fn(slot))
             elif hasattr(slot.broker, "reconcile_positions"):
                 slot.broker.reconcile_positions(slot.passport.symbols)
+            # Бэкфилл entry_atr для старых рантайм-позиций без этого поля
+            for sym_p, pos in slot.broker.get_all_open_positions().items():
+                if pos.entry_atr is None:
+                    snap = slot.timeline.latest(sym_p)
+                    if snap is not None and snap.atr_14 is not None and snap.atr_14 > 0.0:
+                        pos.entry_atr = snap.atr_14
+                        if hasattr(slot.broker, "persist_position_state"):
+                            slot.broker.persist_position_state(sym_p)  # type: ignore[attr-defined]
 
             slot.orchestrator.set_trading_enabled(not self.is_paused)
             slot.analytics.update_open_positions(
@@ -429,28 +407,17 @@ class MarioClusterRuntime:
     ) -> List[Candle]:
         out: List[Candle] = []
         cursor = int(start_ms)
+        sym_u = symbol.upper()
         while cursor < end_ms:
             rows = self.public_rest.get_klines(symbol, interval, start_time_ms=cursor, end_time_ms=end_ms, limit=1500)
             if not rows:
                 break
             last_open = cursor
             for r in rows:
-                open_ms = int(r[0])
-                close_ms = int(r[6]) + 1
+                open_ms, close_ms = int(r[0]), int(r[6]) + 1
                 if close_ms > end_ms:
                     continue
-                out.append(
-                    Candle(
-                        symbol=symbol.upper(),
-                        open_ts_ms=open_ms,
-                        close_ts_ms=close_ms,
-                        open=float(r[1]),
-                        high=float(r[2]),
-                        low=float(r[3]),
-                        close=float(r[4]),
-                        volume=float(r[5]),
-                    )
-                )
+                out.append(Candle(sym_u, open_ms, close_ms, float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])))
                 last_open = open_ms
             nxt = last_open + tf_ms
             if nxt <= cursor or len(rows) < 1500:
@@ -488,6 +455,10 @@ class MarioClusterRuntime:
                 except TypeError:
                     slot.broker.on_price_tick(sym, tick.price)  # type: ignore[misc]
 
+            if in_pool:
+                closed_1h = slot.aggregator_1h.push_tick(sym, tick.price, tick.event_time_ms)
+                if closed_1h is not None:
+                    slot.orchestrator.on_1h_candle_close(sym, closed_1h)
             closed_candle = slot.aggregator.push_tick(sym, tick.price, tick.event_time_ms)
             if closed_candle is not None:
                 fr = self._fetch_latest_funding_safe(sym) if in_pool else None
@@ -516,6 +487,12 @@ class MarioClusterRuntime:
             if hasattr(slot.broker, "check_virtual_triggers"):
                 closed = slot.broker.check_virtual_triggers(ts_ms)  # type: ignore[attr-defined]
                 triggered += len(closed)
+            if hasattr(slot.broker, "get_all_open_positions") and hasattr(slot, "orchestrator"):
+                last_px = getattr(slot.broker, "last_prices", {})
+                for sym_p in list(slot.broker.get_all_open_positions().keys()):
+                    px = last_px.get(sym_p)
+                    if px and px > 0.0 and slot.orchestrator.on_live_tick_trailing(sym_p, px, ts_ms):
+                        triggered += 1
         if self.armor is not None:
             self.armor.on_game_loop_step(self.slots)
         return triggered
@@ -530,6 +507,8 @@ class MarioClusterRuntime:
                 if (now_m - last_flush) >= self.rest_failsafe_sec:
                     last_flush = now_m
                     for slot in self.slots:
+                        if hasattr(slot.broker, "flush_dirty_extrema"):
+                            slot.broker.flush_dirty_extrema()  # type: ignore[attr-defined]
                         slot.analytics.update_open_positions(
                             slot.broker.get_all_open_positions(),
                             getattr(slot.broker, "last_prices", {}),

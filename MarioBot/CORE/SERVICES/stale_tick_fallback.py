@@ -116,10 +116,15 @@ class StaleTickRestFallback:
             return {}
 
         stale: List[str] = []
+        stale_ages: Dict[str, float] = {}
         for sym in candidates:
             last_m = self._last_tick_mono.get(sym)
-            if last_m is None or (now - last_m) >= self.cfg.stale_threshold_sec:
+            if last_m is None:
                 stale.append(sym)
+                stale_ages[sym] = -1.0
+            elif (now - last_m) >= self.cfg.stale_threshold_sec:
+                stale.append(sym)
+                stale_ages[sym] = now - last_m
         if not stale:
             return {}
 
@@ -147,9 +152,14 @@ class StaleTickRestFallback:
 
         if refreshed:
             self.refreshed_symbols_total += len(refreshed)
+            sym_tags = [
+                f"{s}({'init' if stale_ages.get(s, -1.0) < 0 else f'{stale_ages[s]:.0f}s'})"
+                for s in sorted(refreshed.keys())[:6]
+            ]
+            more = f" +{len(refreshed) - 6}" if len(refreshed) > 6 else ""
             self.logger.info(
-                f"[STALE_FALLBACK] REST-подтяжка {len(refreshed)}/{len(stale)} просроченных символов "
-                f"(всего вызовов={self.fallback_fetches})"
+                f"[STALE_FALLBACK] REST-подтяжка {len(refreshed)}/{len(stale)} [{', '.join(sym_tags)}{more}] "
+                f"(вызов #{self.fallback_fetches})"
             )
             if hasattr(self.runtime, "game_loop_step"):
                 self.runtime.game_loop_step(now_ms=now_ms)

@@ -1,5 +1,5 @@
 # Path: MarioBot/CORE/EXECUTION/binance_broker.py
-# Role: Боевой HEDGE-брокер Binance Futures (виртуальные SL/TP в игровой лупе, без плеча в расчётах, ресторация рантайма)
+# Role: Боевой HEDGE-брокер Binance Futures (виртуальные SL/TP, живой MFE/MAE, аудит-логи, ресторация рантайма)
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from MarioBot.c_log import UnifiedLogger
 from MarioBot.CORE.EXECUTION.base_broker import ExecutionBroker
 from MarioBot.CORE.EXECUTION.runtime_state_store import MarioRuntimeStateStore
 from MarioBot.CORE.models import ClosedTrade, OpenPosition, OrderPlan, SideType
+from MarioBot.CORE.SERVICES.audit_logger import MarioAuditLogger
 from MarioBot.CORE.spec_manager import SpecManager
 
 
@@ -23,7 +24,7 @@ class BinanceFuturesProdBroker(ExecutionBroker):
     - физические ордера на биржу ТОЛЬКО MARKET (вход и выход через BinanceFuturesRestClient);
     - Stop-Loss и Take-Profit — виртуальные системные триггеры, проверяемые в игровой лупе по живым тикам;
     - плечо НЕ участвует в расчётах объёма и маржи;
-    - пер-символьная запись рантайма (MarioRuntimeStateStore) и простая ресторация перед стартом лупы.
+    - пер-символьная запись рантайма (MFE/MAE/храповик) и подробное аудит-логирование.
     """
 
     def __init__(
@@ -36,8 +37,10 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         runtime_store: Optional[MarioRuntimeStateStore] = None,
         analytics: Optional[Any] = None,
         on_trade_event: Optional[Callable[[str], None]] = None,
+        max_open_positions: Optional[int] = None,
     ):
         self.logger = UnifiedLogger(f"BinanceProdBroker[{rest_client.api_key_name}]")
+        self.audit = MarioAuditLogger(f"MarioProd[{slot_id}]")
         self.cfg = cfg
         self.spec_manager = spec_manager
         self.rest = rest_client
@@ -45,6 +48,7 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         self.runtime_store = runtime_store
         self.analytics = analytics
         self.on_trade_event = on_trade_event
+        self.max_open_positions = max_open_positions
 
         self.start_balance_usd: float = float(start_balance_usd)
         self.realized_balance_usd: float = float(start_balance_usd)
@@ -52,29 +56,52 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         self.last_prices: Dict[str, float] = {}
         self._last_funding_bucket: int = -1
         self._tracked_symbols: List[str] = []
+        self._pending_exit_details: Dict[str, str] = {}
+        self._dirty_extrema_symbols: set[str] = set()
+
+    def set_pending_exit_detail(self, symbol: str, detail: str) -> None:
+        self._pending_exit_details[symbol.upper().strip()] = str(detail)
+
+    def persist_position_state(self, symbol: str) -> None:
+        sym_u = symbol.upper().strip()
+        if sym_u in self.positions:
+            self._persist_symbol(sym_u)
+            self._dirty_extrema_symbols.discard(sym_u)
+
+    def flush_dirty_extrema(self) -> None:
+        for sym in list(self._dirty_extrema_symbols):
+            if sym in self.positions:
+                self._persist_symbol(sym)
+            self._dirty_extrema_symbols.discard(sym)
 
     def on_price_tick(self, symbol: str, price: float) -> None:
-        if price > 0.0:
-            self.last_prices[symbol.upper().strip()] = float(price)
+        if price <= 0.0:
+            return
+        sym_u = symbol.upper().strip()
+        self.last_prices[sym_u] = float(price)
+        pos = self.positions.get(sym_u)
+        if pos is not None and pos.update_price_extremes(float(price)):
+            self._dirty_extrema_symbols.add(sym_u)
 
     def check_virtual_triggers(self, now_ms: Optional[int] = None) -> List[ClosedTrade]:
-        """
-        Системная проверка виртуальных SL и TP по живым тикам (вызывается главной игровой лупой каждые ~0.1с).
-        При пробое уровня отправляет MARKET-закрытие в HEDGE Mode.
-        """
+        """Системная проверка виртуальных SL и TP по живым тикам (вызывается главной игровой лупой каждые ~0.1с)."""
         closed: List[ClosedTrade] = []
         for sym, pos in list(self.positions.items()):
             px = self.last_prices.get(sym)
             if px is None or px <= 0.0:
                 continue
             reason: Optional[str] = None
+            detail = ""
             if pos.stop_loss is not None:
                 if (pos.side == "LONG" and px <= pos.stop_loss) or (pos.side == "SHORT" and px >= pos.stop_loss):
                     reason = "STOP_LOSS"
+                    detail = f"tick={px:.6g} breached virtual_SL={pos.stop_loss:.6g}"
             if reason is None and pos.take_profit is not None:
                 if (pos.side == "LONG" and px >= pos.take_profit) or (pos.side == "SHORT" and px <= pos.take_profit):
                     reason = "TAKE_PROFIT"
+                    detail = f"tick={px:.6g} reached virtual_TP={pos.take_profit:.6g}"
             if reason is not None:
+                self._pending_exit_details[sym] = detail
                 trade = self._close_market_internal(sym, reason=reason, now_ms=now_ms)
                 if trade is not None:
                     closed.append(trade)
@@ -85,14 +112,6 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         symbols: Sequence[str],
         fallback_sl_fn: Optional[FallbackSlFn] = None,
     ) -> int:
-        """
-        Простая и надёжная ресторация рантайма перед главным торговым циклом:
-        1. Загружает рантайм с диска (CFG/runtime/<slot_id>/<sym>.json) в память.
-        2. В LIVE-режиме (dry_run=false) запрашивает реальные позиции с биржи:
-           - если позиции на бирже НЕТ -> сбрасывает символ в дефолтную структуру;
-           - если позиция на бирже ЕСТЬ -> подсасывает и корректирует qty (и entry_price при отсутствии на диске).
-        3. Синхронизирует память обратно на диск.
-        """
         wanted = [s.upper().strip() for s in symbols]
         self._tracked_symbols = list(wanted)
 
@@ -150,6 +169,21 @@ class BinanceFuturesProdBroker(ExecutionBroker):
                     take_profit=cached.take_profit,
                     margin_used_usd=0.0,
                     entry_fee_usd=cached.entry_fee_usd,
+                    entry_atr=cached.entry_atr,
+                    mfe_price=cached.mfe_price,
+                    mfe_pct=cached.mfe_pct,
+                    mfe_usd=cached.mfe_usd,
+                    mae_price=cached.mae_price,
+                    mae_pct=cached.mae_pct,
+                    mae_usd=cached.mae_usd,
+                    accrued_funding_usd=cached.accrued_funding_usd,
+                    trail_armed=cached.trail_armed,
+                    trail_stage=cached.trail_stage,
+                    trail_stage_name=cached.trail_stage_name,
+                    trail_stop_price=cached.trail_stop_price,
+                    trail_step_atr=cached.trail_step_atr,
+                    ratchet_triggers_count=cached.ratchet_triggers_count,
+                    trail_state_blob=dict(cached.trail_state_blob),
                 )
             else:
                 sl_px = fallback_sl_fn(sym, live_side, live_entry) if (fallback_sl_fn and live_entry > 0.0) else None
@@ -163,6 +197,8 @@ class BinanceFuturesProdBroker(ExecutionBroker):
                     take_profit=None,
                     margin_used_usd=0.0,
                     entry_fee_usd=0.0,
+                    mfe_price=live_entry,
+                    mae_price=live_entry,
                 )
                 self.logger.info(
                     f"[{sym}] Adopted live exchange position: {live_side} qty={live_qty} entry={live_entry} virtual_SL={sl_px}"
@@ -203,7 +239,10 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         notional = pos.qty * px
         cashflow = (-notional * funding_rate) if pos.side == "LONG" else (notional * funding_rate)
         self.realized_balance_usd += cashflow
+        pos.accrued_funding_usd += cashflow
         self._persist_symbol(sym)
+        mode_tag = "DRY_RUN" if self.cfg.dry_run else "LIVE"
+        self.audit.log_funding(mode_tag, sym, pos.side, funding_rate, notional, cashflow, pos.accrued_funding_usd, self.realized_balance_usd)
         if self.analytics is not None:
             self.analytics.record_funding(sym, cashflow, self.get_equity_usd())
         return cashflow
@@ -232,7 +271,6 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         return unr
 
     def get_equity_usd(self) -> float:
-        """Расчётное эквити бота (start + realized + funding + unrealized)."""
         return max(0.0, self.realized_balance_usd + self._calc_unrealized())
 
     def get_free_margin_usd(self) -> float:
@@ -248,24 +286,24 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         pos = self.positions.get(sym)
         if pos is None:
             return None
+        eq_before = self.get_equity_usd()
         close_side = "SELL" if pos.side == "LONG" else "BUY"
         ts_ms = int(now_ms) if now_ms is not None else int(time.time() * 1000)
+        mode_tag = "DRY_RUN" if self.cfg.dry_run else "LIVE"
 
         if self.cfg.dry_run:
             exit_px = self.last_prices.get(sym, pos.entry_price)
-            self.logger.info(
-                f"[DRY_RUN HEDGE CLOSE] {sym} {close_side} posSide={pos.side} qty={pos.qty} px={exit_px} reason={reason}"
-            )
         else:
             resp = self.rest.place_hedge_market_order(sym, close_side, pos.side, pos.qty)
             exit_px = float(resp.get("avgPrice") or self.last_prices.get(sym, pos.entry_price))
             if exit_px <= 0.0:
                 exit_px = self.last_prices.get(sym, pos.entry_price)
-            self.logger.info(
-                f"[LIVE HEDGE CLOSE] {sym} {close_side} posSide={pos.side} qty={pos.qty} avg={exit_px} reason={reason}"
-            )
 
+        pos.update_price_extremes(exit_px)
         del self.positions[sym]
+        self._dirty_extrema_symbols.discard(sym)
+        detail = self._pending_exit_details.pop(sym, None)
+
         gross = ((exit_px - pos.entry_price) * pos.qty) if pos.side == "LONG" else ((pos.entry_price - exit_px) * pos.qty)
         exit_fee = (exit_px * pos.qty) * self.cfg.taker_fee_rate
         self.realized_balance_usd += gross - exit_fee
@@ -287,14 +325,32 @@ class BinanceFuturesProdBroker(ExecutionBroker):
             net_pnl_usd=net,
             exit_reason=reason,  # type: ignore[arg-type]
             margin_used_usd=0.0,
+            funding_usd=pos.accrued_funding_usd,
+            mfe_pct=pos.mfe_pct,
+            mfe_usd=pos.mfe_usd,
+            mae_pct=pos.mae_pct,
+            mae_usd=pos.mae_usd,
+            ratchet_triggers_count=pos.ratchet_triggers_count,
+            final_trail_stage=pos.trail_stage,
+            final_trail_stage_name=pos.trail_stage_name,
+            final_trail_stop=pos.trail_stop_price,
+            entry_atr=pos.entry_atr,
+            exit_detail=detail,
         )
+        eq_after = self.get_equity_usd()
         if self.analytics is not None:
-            self.analytics.record_closed_trade(trade, current_equity_usd=self.get_equity_usd())
+            self.analytics.record_closed_trade(trade, current_equity_usd=eq_after)
+        self.audit.log_exit(mode_tag, trade, eq_before, eq_after, self.realized_balance_usd)
         if self.on_trade_event is not None:
+            hold_h = max(0.0, (ts_ms - pos.entry_ts_ms) / 3_600_000.0)
+            notional = max(1e-9, pos.qty * pos.entry_price)
+            net_tot = net + pos.accrued_funding_usd
+            net_pct = (net_tot / notional) * 100.0
             self.on_trade_event(
-                f"📤 <b>CLOSE {sym} {pos.side}</b> ({reason})\n"
-                f"Вход: <code>{pos.entry_price:.6g}</code> → Выход: <code>{exit_px:.6g}</code>\n"
-                f"Net PnL: <b>${net:+.2f}</b> | Equity: <code>${self.get_equity_usd():,.2f}</code>"
+                f"📤 <b>CLOSE {sym} {pos.side}</b> (<code>{reason}</code>)\n"
+                f"Вход: <code>{pos.entry_price:.6g}</code> → Выход: <code>{exit_px:.6g}</code> | Hold: <code>{hold_h:.1f}h</code>\n"
+                f"Net PnL: <b>${net_tot:+.2f}</b> (<code>{net_pct:+.2f}%</code> от ТВХ) | Equity: <code>${eq_after:,.2f}</code>\n"
+                f"Peak: <code>+{pos.mfe_pct:.2f}%</code> (<code>+${pos.mfe_usd:.2f}</code>) | DD: <code>-{pos.mae_pct:.2f}%</code> | Курки: <code>{pos.ratchet_triggers_count}</code>"
             )
         return trade
 
@@ -305,26 +361,19 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         order_side = "BUY" if plan.side == "LONG" else "SELL"
         sl_rounded = self.spec_manager.round_price(sym, plan.stop_loss) if plan.stop_loss is not None else None
         tp_rounded = self.spec_manager.round_price(sym, plan.take_profit) if plan.take_profit is not None else None
+        mode_tag = "DRY_RUN" if self.cfg.dry_run else "LIVE"
 
         if self.cfg.dry_run:
             fill_px = self.last_prices.get(sym, plan.entry_ref_price)
             fill_qty = plan.qty
-            self.logger.info(
-                f"[DRY_RUN HEDGE OPEN] {sym} {order_side} posSide={plan.side} qty={fill_qty} "
-                f"px={fill_px} virtual_SL={sl_rounded} virtual_TP={tp_rounded}"
-            )
         else:
             resp = self.rest.place_hedge_market_order(sym, order_side, plan.side, plan.qty)
             fill_qty = float(resp.get("executedQty") or plan.qty)
             fill_px = float(resp.get("avgPrice") or plan.entry_ref_price) or plan.entry_ref_price
-            self.logger.info(
-                f"[LIVE HEDGE OPEN] {sym} {order_side} posSide={plan.side} qty={fill_qty} "
-                f"avg={fill_px} virtual_SL={sl_rounded} virtual_TP={tp_rounded}"
-            )
 
         entry_fee = (fill_qty * fill_px) * self.cfg.taker_fee_rate
         self.realized_balance_usd -= entry_fee
-        self.positions[sym] = OpenPosition(
+        pos = OpenPosition(
             symbol=sym,
             side=plan.side,
             qty=fill_qty,
@@ -334,15 +383,37 @@ class BinanceFuturesProdBroker(ExecutionBroker):
             take_profit=tp_rounded,
             margin_used_usd=0.0,
             entry_fee_usd=entry_fee,
+            entry_atr=plan.entry_atr,
+            mfe_price=fill_px,
+            mae_price=fill_px,
         )
+        self.positions[sym] = pos
         self._persist_symbol(sym)
+        eq_now = self.get_equity_usd()
+        port_risk_pct = (
+            (sum(p.open_risk_usd() for p in self.positions.values()) / eq_now) * 100.0 if eq_now > 0.0 else 0.0
+        )
         if self.analytics is not None:
-            self.analytics.update_open_positions(self.positions, self.last_prices, self.get_equity_usd())
+            self.analytics.update_open_positions(self.positions, self.last_prices, eq_now)
             self.analytics.flush()
+        self.audit.log_entry(
+            mode=mode_tag,
+            plan=plan,
+            fill_px=fill_px,
+            fill_qty=fill_qty,
+            entry_fee_usd=entry_fee,
+            equity_usd=eq_now,
+            open_count=len(self.positions),
+            max_open=self.max_open_positions,
+            portfolio_open_risk_pct=port_risk_pct,
+        )
         if self.on_trade_event is not None:
+            sl_pct = (abs(fill_px - sl_rounded) / fill_px * 100.0) if (sl_rounded and fill_px > 0) else 0.0
+            risk_usd = pos.open_risk_usd()
+            sz_mode = (plan.sizing_meta or {}).get("mode", "?")
             self.on_trade_event(
                 f"📥 <b>OPEN {sym} {plan.side}</b>\n"
-                f"Qty: <code>{fill_qty}</code> @ <code>{fill_px:.6g}</code> (Notional: <code>${fill_qty * fill_px:.2f}</code>)\n"
-                f"Virtual SL: <code>{sl_rounded}</code> | Virtual TP: <code>{tp_rounded}</code>"
+                f"Qty: <code>{fill_qty}</code> @ <code>{fill_px:.6g}</code> (Notional: <code>${fill_qty * fill_px:.2f}</code> | Mode: <code>{sz_mode}</code>)\n"
+                f"Virtual SL: <code>{sl_rounded}</code> (<code>{sl_pct:.2f}%</code> / Risk: <code>${risk_usd:.2f}</code>)"
             )
         return True

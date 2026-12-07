@@ -13,6 +13,7 @@ from aiogram.filters import Command
 from aiogram.types import CallbackQuery, FSInputFile, Message
 
 from MarioBot.ANALYTICS.plotter import MATPLOTLIB_AVAILABLE, generate_equity_curve
+from MarioBot.ANALYTICS.position_telemetry import format_coins_detail_html, format_status_positions_html
 from MarioBot.c_log import UnifiedLogger
 from MarioBot.TG.keyboards import (
     get_analytics_inline_keyboard,
@@ -50,6 +51,7 @@ class MarioTelegramRouter:
         r.message(F.text == "📊 Analytics")(self.on_analytics)
         r.message(F.text == "📜 Logs")(self.on_logs)
         r.callback_query(F.data == "mario_an_chart")(self.cb_analytics_chart)
+        r.callback_query(F.data == "mario_an_coins")(self.cb_analytics_coins)
         r.callback_query(F.data == "mario_an_refresh")(self.cb_analytics_refresh)
         r.callback_query(F.data == "mario_an_csv")(self.cb_analytics_csv)
         r.callback_query(F.data == "mario_an_txt")(self.cb_analytics_txt)
@@ -84,10 +86,19 @@ class MarioTelegramRouter:
 
         if slot is not None:
             cap = slot.passport.capital
-            if cap.sizing_mode == "reinvest":
-                sz_desc = f"REINVEST ({cap.reinvest_notional_equity_ratio * 100.0:.1f}% eq)"
+            if cap.sizing_mode == "risk_parity_atr":
+                if cap.risk_parity_risk_equity_ratio is not None:
+                    r_desc = f"{cap.risk_parity_risk_equity_ratio * 100.0:.2f}% eq"
+                else:
+                    r_desc = f"${float(cap.risk_parity_risk_per_trade_usd or 0.0):.0f}/tr"
+                sz_desc = (
+                    f"RISK_PARITY_ATR ({r_desc}, "
+                    f"${float(cap.risk_parity_min_notional_usd or 0.0):.0f}..${float(cap.risk_parity_max_notional_usd or 0.0):.0f})"
+                )
+            elif cap.sizing_mode == "reinvest":
+                sz_desc = f"REINVEST ({(cap.reinvest_notional_equity_ratio or 0.0) * 100.0:.1f}% eq)"
             elif cap.sizing_mode == "fixed":
-                sz_desc = f"FIXED (${cap.fixed_notional_usd:.2f})"
+                sz_desc = f"FIXED (${float(cap.fixed_notional_usd or 0.0):.2f})"
             else:
                 sz_desc = cap.sizing_mode.upper()
 
@@ -97,7 +108,7 @@ class MarioTelegramRouter:
             last_px = getattr(slot.broker, "last_prices", {})
             lines.append("")
             lines.append(f"🎯 <b>Стратегия #1:</b> <code>{slot.slot_id}</code>")
-            lines.append(f"Сайзинг: <code>{sz_desc}</code> | Lev (display): <code>{cap.leverage}x</code>")
+            lines.append(f"Сайзинг: <code>{sz_desc}</code>")
             lines.append(
                 f"Equity: <b>${eq:,.2f}</b> (Peak: <code>${peak_eq:,.2f}</code>) | "
                 f"Открыто позиций: <b>{len(open_pos)}/{cap.max_open_positions}</b>"
@@ -105,15 +116,7 @@ class MarioTelegramRouter:
             if open_pos:
                 lines.append("")
                 lines.append("📌 <b>Открытые позиции:</b>")
-                for sym, pos in sorted(open_pos.items()):
-                    px = float(last_px.get(sym, pos.entry_price))
-                    upnl = ((px - pos.entry_price) * pos.qty) if pos.side == "LONG" else ((pos.entry_price - px) * pos.qty)
-                    sl_s = f"{pos.stop_loss:.6g}" if pos.stop_loss is not None else "—"
-                    lines.append(
-                        f"• <b>{sym}</b> <code>{pos.side}</code> qty=<code>{pos.qty}</code> "
-                        f"in=<code>{pos.entry_price:.6g}</code> now=<code>{px:.6g}</code> "
-                        f"SL=<code>{sl_s}</code> uPnL=<b>${upnl:+.2f}</b>"
-                    )
+                lines.extend(format_status_positions_html(open_pos, last_px))
         return "\n".join(lines)
 
     def format_primary_analytics_text(self) -> str:
@@ -137,6 +140,12 @@ class MarioTelegramRouter:
         if peak_ts:
             pt_dt = datetime.fromtimestamp(float(peak_ts) / 1000.0, tz=timezone.utc)
             peak_time_s = f" @ {pt_dt.strftime('%m-%d %H:%M')} UTC"
+        ex_map = st.get("exit_reasons") or {}
+        ex_line = (
+            "\nВыходы: " + " | ".join(f"<code>{k}={v}</code>" for k, v in sorted(ex_map.items()))
+            if ex_map
+            else ""
+        )
         return (
             f"📊 <b>Аналитика стратегии #1</b> (<code>{st['mode']}</code>)\n"
             f"ID: <code>{st['strategy_id']}</code>\n"
@@ -154,7 +163,8 @@ class MarioTelegramRouter:
             f"Ср. сделка: <code>${st['avg_trade_pnl_usd']:+.2f}</code> (<code>{st['avg_trade_roi_pct']:+.2f}%</code>)\n"
             f"Лучшая: <code>${st['best_trade_usd']:+.2f}</code> | Худшая: <code>${st['worst_trade_usd']:+.2f}</code>\n"
             f"Max TP%: <code>+{st['max_tp_move_pct']:.2f}%</code> | Max SL%: <code>-{st['max_sl_exec_pct']:.2f}%</code>\n"
-            f"Открыто сейчас: <b>{open_cnt}</b> (<code>{st['open_longs']}L / {st['open_shorts']}S</code>)"
+            f"Открыто сейчас: <b>{open_cnt}</b> (<code>{st['open_longs']}L / {st['open_shorts']}S</code> | Risk: <code>{st['open_portfolio_risk_pct']:.2f}%</code>)"
+            f"{ex_line}"
         )
 
     async def on_start_trading(self, message: Message) -> None:
@@ -246,6 +256,21 @@ class MarioTelegramRouter:
         await callback.message.answer_photo(
             FSInputFile(str(plot_path), filename=plot_path.name),
             caption=caption,
+            parse_mode="HTML",
+        )
+
+    async def cb_analytics_coins(self, callback: CallbackQuery) -> None:
+        await callback.answer()
+        slot = self._primary_slot()
+        if slot is None or callback.message is None:
+            return
+        slot.analytics.update_open_positions(
+            slot.broker.get_all_open_positions(),
+            getattr(slot.broker, "last_prices", {}),
+            slot.broker.get_equity_usd(),
+        )
+        await callback.message.answer(
+            format_coins_detail_html(slot.analytics.state),
             parse_mode="HTML",
         )
 

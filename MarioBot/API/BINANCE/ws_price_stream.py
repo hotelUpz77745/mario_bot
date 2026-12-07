@@ -130,8 +130,10 @@ class BinanceHotPriceStream:
         url = self.make_url(chunk)
         backoff = self.reconnect_min_sec
 
+        reconnect_attempt = 0
         while not self._stop.is_set():
             ping_task: Optional[asyncio.Task[None]] = None
+            connected_mono = 0.0
             try:
                 assert self._session is not None
                 async with self._session.ws_connect(
@@ -142,8 +144,12 @@ class BinanceHotPriceStream:
                     max_msg_size=0,
                 ) as ws:
                     backoff = self.reconnect_min_sec
+                    connected_mono = time.monotonic()
                     self.ready.set()
-                    self.logger.info(f"[WS] Connected chunk ({len(chunk)} symbols)")
+                    self.logger.info(
+                        f"[WS] Connected chunk ({len(chunk)} symbols, attempt={reconnect_attempt})"
+                    )
+                    reconnect_attempt = 0
                     ping_task = asyncio.create_task(self._ping_loop(ws))
                     async for msg in ws:
                         if self._stop.is_set():
@@ -154,11 +160,29 @@ class BinanceHotPriceStream:
                             if tick is not None and self._should_emit(tick.symbol, tick.event_time_ms):
                                 await on_tick(tick)
                         elif msg.type in (aiohttp.WSMsgType.ERROR, aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.CLOSED):
+                            uptime = (time.monotonic() - connected_mono) if connected_mono else 0.0
+                            self.logger.warning(
+                                f"[WS] Chunk closed ({len(chunk)} syms): type={msg.type.name} "
+                                f"code={ws.close_code} exc={ws.exception()} uptime={uptime:.1f}s"
+                            )
+                            reconnect_attempt += 1
                             break
+                    else:
+                        if not self._stop.is_set():
+                            uptime = (time.monotonic() - connected_mono) if connected_mono else 0.0
+                            self.logger.warning(
+                                f"[WS] Chunk EOF ({len(chunk)} syms): code={ws.close_code} uptime={uptime:.1f}s"
+                            )
+                            reconnect_attempt += 1
             except asyncio.CancelledError:
                 break
             except Exception as exc:
-                self.logger.warning(f"[WS] Reconnecting chunk ({len(chunk)} syms) in {backoff:.1f}s: {exc}")
+                reconnect_attempt += 1
+                uptime = (time.monotonic() - connected_mono) if connected_mono else 0.0
+                self.logger.warning(
+                    f"[WS] Reconnecting chunk ({len(chunk)} syms, attempt={reconnect_attempt}, "
+                    f"uptime={uptime:.1f}s) in {backoff:.1f}s: {exc}"
+                )
                 jitter = backoff * (0.7 + random.random() * 0.6)
                 with contextlib.suppress(asyncio.CancelledError):
                     await asyncio.sleep(min(self.reconnect_max_sec, jitter))

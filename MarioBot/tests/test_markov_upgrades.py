@@ -111,7 +111,7 @@ class TestMarkovUpgrades(unittest.TestCase):
         self.assertIsNone(pl_chan.check_exit("ETHUSDT", Candle("ETHUSDT", 1, 2, 128.0, 130.0, 127.0, 129.0, 10.0), pos))
         self.assertEqual(
             pl_chan.check_exit("ETHUSDT", Candle("ETHUSDT", 2, 3, 120.0, 120.0, 110.0, 112.0, 10.0), pos),
-            "SIGNAL_EXIT",
+            "PROFIT_TRAIL",
         )
 
         # Breakeven exit
@@ -127,7 +127,7 @@ class TestMarkovUpgrades(unittest.TestCase):
         self.assertIsNone(pl_be.check_exit("ETHUSDT", Candle("ETHUSDT", 1, 2, 102.0, 106.0, 101.5, 105.0, 10.0), pos))
         self.assertEqual(
             pl_be.check_exit("ETHUSDT", Candle("ETHUSDT", 2, 3, 101.0, 101.5, 100.0, 100.05, 10.0), pos),
-            "SIGNAL_EXIT",
+            "PROFIT_TRAIL",
         )
 
     def test_gmm_confidence_sizing_and_k2_dual_smoke(self) -> None:
@@ -291,7 +291,7 @@ class TestMarkovUpgrades(unittest.TestCase):
                 Candle("ADAUSDT", sw_ts, sw_ts + 14_400_000, 1.0, 1.02, 0.99, 1.01, 10.0),
                 pos_open,
             ),
-            "SIGNAL_EXIT",
+            "SIDEWAYS_EXIT",
         )
 
 

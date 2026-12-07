@@ -30,6 +30,7 @@ def get_analytics_inline_keyboard() -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(text="📈 График эквити", callback_data="mario_an_chart"),
+                InlineKeyboardButton(text="🪙 По монетам / Позы", callback_data="mario_an_coins"),
             ],
             [
                 InlineKeyboardButton(text="📝 Trades Ledger (.csv)", callback_data="mario_an_csv"),

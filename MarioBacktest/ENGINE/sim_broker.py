@@ -1,31 +1,33 @@
 # Path: MarioBacktest/ENGINE/sim_broker.py
-# Role: 1-минутный симулятор брокера (рыночное исполнение, реверс по сигналу, комиссии, SL раньше TP)
+# Role: 1-минутный симулятор брокера (рыночное исполнение, MFE/MAE, ProfitTrailingEngine, funding, SL раньше TP)
 
 from __future__ import annotations
 
 from typing import Dict, List, Optional
 from MarioBot.CORE.EXECUTION.base_broker import ExecutionBroker
 from MarioBot.CORE.models import ClosedTrade, ExitReasonType, OpenPosition, OrderPlan, SideType
+from MarioBot.CORE.STRATEGY.profit_trailing_engine import ProfitTrailingEngine
 
 
 class SimExecutionBroker(ExecutionBroker):
     """
     Симулирует портфельный счёт бэктеста на минутном потоке (1m OHLC):
-    1. Заявки на закрытие (OPPOSITE_SIGNAL) и новые входы исполняются по Open следующей 1m-свечи.
-    2. При активных SL/TP внутри каждой 1m-свечи Stop-Loss проверяется ПЕРВЫМ, Take-Profit — ВТОРЫМ.
+    1. Заявки на закрытие и новые входы исполняются по Open следующей 1m-свечи.
+    2. При активных SL/TP/ProfitTrail внутри каждой 1m-свечи SL проверяется ПЕРВЫМ, ProfitTrail — ВТОРЫМ, TP — ТРЕТЬИМ.
+    3. При leverage=None работает строго без плеча в расчётах (100% паритет с PROD и PAPER).
     """
 
     def __init__(
         self,
         start_balance_usd: float,
-        leverage: int,
+        leverage: Optional[int],
         taker_fee_rate: float,
         maker_fee_rate: float,
         slippage_rate: float,
         tp_slippage_rate: float,
     ):
         self.balance_usd: float = float(start_balance_usd)
-        self.leverage: int = int(leverage)
+        self.leverage: Optional[int] = int(leverage) if leverage is not None else None
         self.taker_fee_rate: float = float(taker_fee_rate)
         self.maker_fee_rate: float = float(maker_fee_rate)
         self.slippage_rate: float = float(slippage_rate)
@@ -33,39 +35,59 @@ class SimExecutionBroker(ExecutionBroker):
 
         self.positions: Dict[str, OpenPosition] = {}
         self.pending_closes: Dict[str, ExitReasonType] = {}
+        self.pending_exit_details: Dict[str, str] = {}
         self.pending_orders: Dict[str, OrderPlan] = {}
         self.pending_scale_ins: Dict[str, OrderPlan] = {}
         self.last_close_prices: Dict[str, float] = {}
         self.closed_trades: List[ClosedTrade] = []
         self.total_funding_usd: float = 0.0
-        self._intrabar_trail_act_mult: Optional[float] = None
-        self._intrabar_trail_dist_mult: Optional[float] = None
+
+        self._trailing_engine: Optional[ProfitTrailingEngine] = None
         self._symbol_atr: Dict[str, float] = {}
-        self._intrabar_trail_state: Dict[str, tuple[int, float, bool]] = {}
+
+    def set_pending_exit_detail(self, symbol: str, detail: str) -> None:
+        self.pending_exit_details[symbol.upper().strip()] = str(detail)
+
+    def configure_profit_trailing(self, engine: Optional[ProfitTrailingEngine]) -> None:
+        """Подключает единый ProfitTrailingEngine для 1m-внутрисвечной / суб-часовой MA оценки."""
+        self._trailing_engine = engine
 
     def configure_intrabar_profit_trail(self, activation_atr_mult: float, distance_atr_mult: float) -> None:
-        """Включает 1m внутрисвечной профит-трейлинг (имитация тиковой 0.1с лупы)."""
-        self._intrabar_trail_act_mult = float(activation_atr_mult)
-        self._intrabar_trail_dist_mult = float(distance_atr_mult)
+        """Обратная совместимость: включает легаси 1m внутрисвечной профит-трейлинг."""
+        self._trailing_engine = ProfitTrailingEngine(
+            {
+                "mode": "legacy_atr_trail",
+                "eval_cadence": "intrabar_tick",
+                "atr_anchor_mode": "current_atr",
+                "activation_atr_mult": float(activation_atr_mult),
+                "distance_atr_mult": float(distance_atr_mult),
+            }
+        )
 
     def update_symbol_atr(self, symbol: str, atr: Optional[float]) -> None:
         if atr is not None and atr > 0.0:
             self._symbol_atr[symbol] = float(atr)
 
     def is_intrabar_trail_relevant(self, pos: OpenPosition, bar_high: float, bar_low: float) -> bool:
-        """True, если внутри 4H-блока возможна активация или срабатывание 1m профит-трейлинга."""
-        if self._intrabar_trail_act_mult is None or self._intrabar_trail_dist_mult is None:
+        """True, если внутри 4H-блока нужно прогнать 1m-свечи для ProfitTrailingEngine."""
+        eng = self._trailing_engine
+        if eng is None or not eng.enabled:
             return False
-        atr = self._symbol_atr.get(pos.symbol)
+        if eng.is_ma_mode:
+            return True
+        if pos.trail_armed:
+            return True
+        atr = eng._resolve_ref_atr(pos, self._symbol_atr.get(pos.symbol))
         if atr is None or atr <= 0.0:
             return False
-        st = self._intrabar_trail_state.get(pos.symbol)
-        if st is not None and st[0] == pos.entry_ts_ms and st[2]:
-            return True
-        act_dist = self._intrabar_trail_act_mult * atr
-        if pos.side == "LONG":
-            return bar_high >= (pos.entry_price + act_dist)
-        return bar_low <= (pos.entry_price - act_dist)
+        if eng.mode == "legacy_atr_trail" and eng.legacy_act_mult is not None:
+            act_dist = eng.legacy_act_mult * atr
+            return (bar_high >= pos.entry_price + act_dist) if pos.side == "LONG" else (bar_low <= pos.entry_price - act_dist)
+        if eng.mode == "step_atr_ratchet" and eng.stages:
+            peak_px = bar_high if pos.side == "LONG" else bar_low
+            move_abs = max(0.0, (peak_px - pos.entry_price) if pos.side == "LONG" else (pos.entry_price - peak_px))
+            return eng._stage_reached(eng.stages[0], move_abs / atr, move_abs / max(1e-9, pos.entry_price))
+        return False
 
     def has_open_position(self, symbol: str) -> bool:
         if symbol in self.pending_orders:
@@ -89,16 +111,28 @@ class SimExecutionBroker(ExecutionBroker):
         return len(active)
 
     def get_all_open_positions(self) -> Dict[str, OpenPosition]:
-        return {
+        out: Dict[str, OpenPosition] = {
             sym: pos for sym, pos in self.positions.items() if sym not in self.pending_closes
         }
+        # Учитываем отложенные ордера текущей 4H-свечи (как в LIVE/PAPER, где вход мгновенный) —
+        # иначе PortfolioRiskGuard (max_same_side / max_portfolio_risk) пропустит несколько монет на одном баре!
+        for sym, plan in self.pending_orders.items():
+            if sym not in out:
+                out[sym] = OpenPosition(
+                    symbol=sym,
+                    side=plan.side,
+                    entry_price=plan.entry_ref_price,
+                    qty=plan.qty,
+                    stop_loss=plan.stop_loss,
+                    take_profit=plan.take_profit,
+                    entry_ts_ms=plan.signal_ts_ms,
+                    margin_used_usd=0.0,
+                    entry_fee_usd=0.0,
+                    entry_atr=plan.entry_atr,
+                )
+        return out
 
     def apply_funding(self, symbol: str, ts_ms: int, funding_rate: float, mark_price: float) -> float:
-        """
-        Применяет 8-часовой фандинг Binance Futures к открытой позиции:
-        - funding_rate > 0: LONG платит, SHORT получает;
-        - funding_rate < 0: SHORT платит, LONG получает.
-        """
         pos = self.positions.get(symbol)
         if pos is None or mark_price <= 0.0 or funding_rate == 0.0:
             return 0.0
@@ -107,6 +141,7 @@ class SimExecutionBroker(ExecutionBroker):
         notional = pos.qty * mark_price
         cashflow = (-notional * funding_rate) if pos.side == "LONG" else (notional * funding_rate)
         self.balance_usd += cashflow
+        pos.accrued_funding_usd += cashflow
         self.total_funding_usd += cashflow
         return cashflow
 
@@ -121,9 +156,9 @@ class SimExecutionBroker(ExecutionBroker):
         return self.balance_usd + unrealized
 
     def get_free_margin_usd(self) -> float:
-        locked = sum(
-            p.margin_used_usd for sym, p in self.positions.items() if sym not in self.pending_closes
-        )
+        if self.leverage is None:
+            return max(0.0, self.get_equity_usd())
+        locked = sum(p.margin_used_usd for sym, p in self.positions.items() if sym not in self.pending_closes)
         pending_locked = sum(p.notional_usd / float(self.leverage) for p in self.pending_orders.values())
         return max(0.0, self.get_equity_usd() - locked - pending_locked)
 
@@ -150,7 +185,6 @@ class SimExecutionBroker(ExecutionBroker):
         if open_price <= 0.0:
             return
 
-        # 1. Сначала исполняем закрытие (если был разворотный сигнал)
         close_reason = self.pending_closes.pop(symbol, None)
         if close_reason is not None and symbol in self.positions:
             pos = self.positions[symbol]
@@ -161,12 +195,10 @@ class SimExecutionBroker(ExecutionBroker):
             )
             self._close_position(symbol, pos, exit_px, ts_ms, self.taker_fee_rate, close_reason)
 
-        # 2. Затем исполняем новый рыночный вход
         plan = self.pending_orders.pop(symbol, None)
         if plan is not None and symbol not in self.positions:
             self._execute_open_plan(plan, ts_ms, open_price)
 
-        # 3. Опциональный добор существующей позиции по тренду (scale-in 20% -> 100%)
         scale_plan = self.pending_scale_ins.pop(symbol, None)
         if scale_plan is not None and symbol in self.positions:
             self._execute_scale_in(scale_plan, open_price)
@@ -182,9 +214,11 @@ class SimExecutionBroker(ExecutionBroker):
                 return
 
         notional = plan.qty * fill_price
-        margin = notional / float(self.leverage)
+        margin = (notional / float(self.leverage)) if self.leverage is not None else 0.0
         entry_fee = notional * self.taker_fee_rate
-        if margin + entry_fee > self.get_free_margin_usd():
+        if self.leverage is not None and (margin + entry_fee > self.get_free_margin_usd()):
+            return
+        if self.get_equity_usd() <= 0.0:
             return
 
         self.balance_usd -= entry_fee
@@ -198,6 +232,9 @@ class SimExecutionBroker(ExecutionBroker):
             take_profit=plan.take_profit,
             margin_used_usd=margin,
             entry_fee_usd=entry_fee,
+            entry_atr=plan.entry_atr,
+            mfe_price=fill_price,
+            mae_price=fill_price,
         )
 
     def _execute_scale_in(self, plan: OrderPlan, open_price: float) -> None:
@@ -210,9 +247,9 @@ class SimExecutionBroker(ExecutionBroker):
             else open_price * (1.0 - self.slippage_rate)
         )
         add_notional = plan.qty * fill_price
-        add_margin = add_notional / float(self.leverage)
+        add_margin = (add_notional / float(self.leverage)) if self.leverage is not None else 0.0
         add_fee = add_notional * self.taker_fee_rate
-        if add_margin + add_fee > self.get_free_margin_usd():
+        if self.leverage is not None and (add_margin + add_fee > self.get_free_margin_usd()):
             return
 
         self.balance_usd -= add_fee
@@ -230,12 +267,15 @@ class SimExecutionBroker(ExecutionBroker):
 
         if pos.side == "LONG":
             if pos.stop_loss is not None and l <= pos.stop_loss:
+                pos.update_price_extremes(l)
                 raw_exit = min(o, pos.stop_loss)
                 exit_price = raw_exit * (1.0 - self.slippage_rate)
                 self._close_position(symbol, pos, exit_price, ts_ms, self.taker_fee_rate, "STOP_LOSS")
                 return
             if self._check_intrabar_profit_trail(symbol, pos, ts_ms, o, h, l, c):
                 return
+            pos.update_price_extremes(h)
+            pos.update_price_extremes(l)
             if pos.take_profit is not None and h >= pos.take_profit:
                 raw_exit = max(o, pos.take_profit)
                 exit_price = raw_exit * (1.0 - self.tp_slippage_rate)
@@ -243,12 +283,15 @@ class SimExecutionBroker(ExecutionBroker):
                 return
         else:
             if pos.stop_loss is not None and h >= pos.stop_loss:
+                pos.update_price_extremes(h)
                 raw_exit = max(o, pos.stop_loss)
                 exit_price = raw_exit * (1.0 + self.slippage_rate)
                 self._close_position(symbol, pos, exit_price, ts_ms, self.taker_fee_rate, "STOP_LOSS")
                 return
             if self._check_intrabar_profit_trail(symbol, pos, ts_ms, o, h, l, c):
                 return
+            pos.update_price_extremes(l)
+            pos.update_price_extremes(h)
             if pos.take_profit is not None and l <= pos.take_profit:
                 raw_exit = min(o, pos.take_profit)
                 exit_price = raw_exit * (1.0 + self.tp_slippage_rate)
@@ -258,46 +301,28 @@ class SimExecutionBroker(ExecutionBroker):
     def _check_intrabar_profit_trail(
         self, symbol: str, pos: OpenPosition, ts_ms: int, o: float, h: float, l: float, c: float
     ) -> bool:
-        """Пессимистическая 1m проверка профит-трейлинга: сначала проверяется откат от прошлого пика, затем новый пик."""
-        if self._intrabar_trail_act_mult is None or self._intrabar_trail_dist_mult is None:
+        eng = self._trailing_engine
+        if eng is None or not eng.enabled:
             return False
-        atr = self._symbol_atr.get(symbol)
-        if atr is None or atr <= 0.0:
-            return False
-
-        prev_ts, peak, armed = self._intrabar_trail_state.get(symbol, (-1, pos.entry_price, False))
-        if prev_ts != pos.entry_ts_ms:
-            peak, armed = pos.entry_price, False
-
-        act_dist = self._intrabar_trail_act_mult * atr
-        trail_dist = self._intrabar_trail_dist_mult * atr
-
-        if pos.side == "LONG":
-            if armed and l <= (peak - trail_dist):
-                raw_exit = min(o, peak - trail_dist)
-                self._close_position(symbol, pos, raw_exit * (1.0 - self.slippage_rate), ts_ms, self.taker_fee_rate, "PROFIT_TRAIL")
-                return True
-            if h > peak:
-                peak = h
-            if not armed and peak >= (pos.entry_price + act_dist):
-                armed = True
-            self._intrabar_trail_state[symbol] = (pos.entry_ts_ms, peak, armed)
-            if armed and c <= (peak - trail_dist):
-                self._close_position(symbol, pos, c * (1.0 - self.slippage_rate), ts_ms, self.taker_fee_rate, "PROFIT_TRAIL")
-                return True
-            return False
-
-        if armed and h >= (peak + trail_dist):
-            raw_exit = max(o, peak + trail_dist)
-            self._close_position(symbol, pos, raw_exit * (1.0 + self.slippage_rate), ts_ms, self.taker_fee_rate, "PROFIT_TRAIL")
-            return True
-        if l < peak:
-            peak = l
-        if not armed and peak <= (pos.entry_price - act_dist):
-            armed = True
-        self._intrabar_trail_state[symbol] = (pos.entry_ts_ms, peak, armed)
-        if armed and c >= (peak + trail_dist):
-            self._close_position(symbol, pos, c * (1.0 + self.slippage_rate), ts_ms, self.taker_fee_rate, "PROFIT_TRAIL")
+        dec = eng.evaluate_bar(
+            pos=pos,
+            bar_open=o,
+            bar_high=h,
+            bar_low=l,
+            bar_close=c,
+            bar_close_ts_ms=ts_ms + 60_000,
+            current_atr=self._symbol_atr.get(symbol),
+            is_intrabar_1m=True,
+        )
+        if dec.should_exit and dec.exit_reason is not None:
+            raw_exit = dec.exit_price_hint if dec.exit_price_hint is not None else c
+            exit_px = (
+                raw_exit * (1.0 - self.slippage_rate)
+                if pos.side == "LONG"
+                else raw_exit * (1.0 + self.slippage_rate)
+            )
+            self.pending_exit_details[symbol] = dec.detail
+            self._close_position(symbol, pos, exit_px, ts_ms, self.taker_fee_rate, dec.exit_reason)
             return True
         return False
 
@@ -318,6 +343,7 @@ class SimExecutionBroker(ExecutionBroker):
         reason: ExitReasonType,
     ) -> None:
         del self.positions[symbol]
+        detail = self.pending_exit_details.pop(symbol, None)
         if pos.side == "LONG":
             gross_pnl = (exit_price - pos.entry_price) * pos.qty
         else:
@@ -344,5 +370,16 @@ class SimExecutionBroker(ExecutionBroker):
                 net_pnl_usd=net_pnl,
                 exit_reason=reason,
                 margin_used_usd=pos.margin_used_usd,
+                funding_usd=pos.accrued_funding_usd,
+                mfe_pct=pos.mfe_pct,
+                mfe_usd=pos.mfe_usd,
+                mae_pct=pos.mae_pct,
+                mae_usd=pos.mae_usd,
+                ratchet_triggers_count=pos.ratchet_triggers_count,
+                final_trail_stage=pos.trail_stage,
+                final_trail_stage_name=pos.trail_stage_name,
+                final_trail_stop=pos.trail_stop_price,
+                entry_atr=pos.entry_atr,
+                exit_detail=detail,
             )
         )
