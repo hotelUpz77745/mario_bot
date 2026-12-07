@@ -398,6 +398,11 @@ class MarioClusterRuntime:
                         pos.entry_atr = recovered_atr
                         if hasattr(slot.broker, "persist_position_state"):
                             slot.broker.persist_position_state(sym_p)  # type: ignore[attr-defined]
+                # Засеваем последнюю цену прогрева в last_prices до расчёта equity, чтобы при рестарте не писалась ложная просадка (float=0)!
+                if hasattr(slot.broker, "last_prices") and sym_p not in slot.broker.last_prices:
+                    snap_px = slot.timeline.latest(sym_p)
+                    if snap_px is not None and snap_px.close > 0.0:
+                        slot.broker.last_prices[sym_p] = snap_px.close
 
             slot.orchestrator.set_trading_enabled(not self.is_paused)
             slot.analytics.update_open_positions(

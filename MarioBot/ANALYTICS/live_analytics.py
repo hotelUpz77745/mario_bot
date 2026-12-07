@@ -176,10 +176,17 @@ class LiveAnalyticsManager:
         ledger_pts = self.read_ledger_equity_points()
         if ledger_pts:
             ledger_max = max(eq for _, eq in ledger_pts)
-            if ledger_max > float(st.get("peak_realized_equity_usd", st["start_balance_usd"])):
-                st["peak_realized_equity_usd"] = round(ledger_max, 4)
             if ledger_max > float(st["peak_equity_usd"]):
                 st["peak_equity_usd"] = round(ledger_max, 4)
+        # Пик по закрытым считаем строго по кумулятивному реализованному PnL (без плавающего PnL открытых поз!)
+        real_cur = self.start_balance_usd + float(st.get("realized_pnl_usd", 0.0)) + float(st.get("total_funding_usd", 0.0))
+        real_peak = max(self.start_balance_usd, real_cur)
+        run_bal = self.start_balance_usd
+        for tr in st.get("recent_trades") or []:
+            run_bal += float(tr.get("net_total_usd", tr.get("net_pnl_usd", 0.0)))
+            if run_bal > real_peak:
+                real_peak = run_bal
+        st["peak_realized_equity_usd"] = round(real_peak, 4)
 
     def _load_or_init(self, symbols: List[str]) -> Dict[str, Any]:
         now_ms = int(time.time() * 1000)
@@ -260,22 +267,10 @@ class LiveAnalyticsManager:
     @staticmethod
     def _empty_coin() -> Dict[str, Any]:
         return {
-            "trades": 0,
-            "wins": 0,
-            "winrate_pct": 0.0,
-            "net_pnl_usd": 0.0,
-            "unrealized_pnl_usd": 0.0,
-            "fees_usd": 0.0,
-            "funding_usd": 0.0,
-            "sl_count": 0,
-            "max_mfe_pct": 0.0,
-            "max_mae_pct": 0.0,
-            "ratchet_triggers_total": 0,
-            "avg_hold_h": 0.0,
-            "_sum_hold_h": 0.0,
-            "exit_reasons": {},
-            "active_side": None,
-            "active_sl": None,
+            "trades": 0, "wins": 0, "winrate_pct": 0.0, "net_pnl_usd": 0.0, "unrealized_pnl_usd": 0.0,
+            "fees_usd": 0.0, "funding_usd": 0.0, "sl_count": 0, "max_mfe_pct": 0.0, "max_mae_pct": 0.0,
+            "ratchet_triggers_total": 0, "avg_hold_h": 0.0, "_sum_hold_h": 0.0, "exit_reasons": {},
+            "active_side": None, "active_sl": None,
         }
 
     def record_funding(self, symbol: str, cashflow_usd: float, current_equity_usd: float) -> None:
