@@ -380,12 +380,21 @@ class MarioClusterRuntime:
                 slot.broker.restore_and_sync(slot.passport.symbols, fallback_sl_fn=self._build_fallback_sl_fn(slot))
             elif hasattr(slot.broker, "reconcile_positions"):
                 slot.broker.reconcile_positions(slot.passport.symbols)
-            # Бэкфилл entry_atr для старых рантайм-позиций без этого поля
+            # Бэкфилл точного entry_atr для старых рантайм-позиций (приоритет: |SL - Entry| / atr_sl_mult, фоллбек: текущий ATR)
+            atr_sl_mult = float(slot.passport.signal.params.get("atr_sl_mult", 5.0))
             for sym_p, pos in slot.broker.get_all_open_positions().items():
                 if pos.entry_atr is None:
-                    snap = slot.timeline.latest(sym_p)
-                    if snap is not None and snap.atr_14 is not None and snap.atr_14 > 0.0:
-                        pos.entry_atr = snap.atr_14
+                    recovered_atr: Optional[float] = None
+                    if pos.stop_loss is not None and atr_sl_mult > 0.0:
+                        dist = abs(pos.stop_loss - pos.entry_price)
+                        if dist > 0.0:
+                            recovered_atr = dist / atr_sl_mult
+                    if recovered_atr is None:
+                        snap = slot.timeline.latest(sym_p)
+                        if snap is not None and snap.atr_14 is not None and snap.atr_14 > 0.0:
+                            recovered_atr = snap.atr_14
+                    if recovered_atr is not None:
+                        pos.entry_atr = recovered_atr
                         if hasattr(slot.broker, "persist_position_state"):
                             slot.broker.persist_position_state(sym_p)  # type: ignore[attr-defined]
 

@@ -55,7 +55,53 @@ class LiveAnalyticsManager:
         self._last_extrema_flush_mono: float = 0.0
 
         self.state: Dict[str, Any] = self._load_or_init(symbols or [])
+        self._migrate_ledger_schema_if_needed()
         self._sync_peak_with_history()
+
+    _LEDGER_HEADER = [
+        "OpenUTC", "CloseUTC", "Symbol", "Side", "Qty", "Entry", "Exit", "NotionalUSD",
+        "MovePct", "NetPctFromEntry", "HoldHours", "Reason",
+        "MFE_Pct", "MFE_USD", "MAE_Pct", "MAE_USD",
+        "RatchetTriggers", "TrailStage", "TrailStop",
+        "FeesUSD", "FundingUSD", "NetPnLUSD", "EquityUSD",
+    ]
+
+    def _migrate_ledger_schema_if_needed(self) -> None:
+        """Безопасно мигрирует старый 13-колоночный CSV-леджер VPS на новый 23-колоночный формат без потери строк."""
+        if not self.ledger_path.exists():
+            return
+        try:
+            with self.ledger_path.open("r", encoding="utf-8", newline="") as fh:
+                rows = list(csv.reader(fh, delimiter=";"))
+            if not rows or rows[0] == self._LEDGER_HEADER:
+                return
+            old_hdr = [h.strip() for h in rows[0]]
+            old_idx = {h.lower(): i for i, h in enumerate(old_hdr)}
+            new_rows: List[List[Any]] = [list(self._LEDGER_HEADER)]
+            for r in rows[1:]:
+                if not r:
+                    continue
+                def _g(col: str, default: str = "") -> str:
+                    i = old_idx.get(col.lower())
+                    return r[i] if (i is not None and i < len(r)) else default
+                qty_s, ent_s = _g("Qty", "0"), _g("Entry", "0")
+                try:
+                    not_s = str(round(float(qty_s) * float(ent_s), 2))
+                except ValueError:
+                    not_s = ""
+                new_rows.append([
+                    _g("OpenUTC"), _g("CloseUTC"), _g("Symbol"), _g("Side"), qty_s, ent_s, _g("Exit"), not_s,
+                    _g("MovePct"), _g("NetPctFromEntry", _g("MovePct")), _g("HoldHours"), _g("Reason"),
+                    _g("MFE_Pct", "0.0"), _g("MFE_USD", "0.0"), _g("MAE_Pct", "0.0"), _g("MAE_USD", "0.0"),
+                    _g("RatchetTriggers", "0"), _g("TrailStage", "0"), _g("TrailStop", ""),
+                    _g("FeesUSD", "0.0"), _g("FundingUSD", "0.0"), _g("NetPnLUSD", "0.0"), _g("EquityUSD", "0.0"),
+                ])
+            tmp = self.ledger_path.with_suffix(".csv.tmp")
+            with tmp.open("w", newline="", encoding="utf-8") as fh:
+                csv.writer(fh, delimiter=";").writerows(new_rows)
+            tmp.replace(self.ledger_path)
+        except Exception:
+            pass
 
     def _sync_peak_with_history(self) -> None:
         st = self.state
@@ -433,18 +479,16 @@ class LiveAnalyticsManager:
         hold_h: float,
         eq_after: float,
     ) -> None:
-        is_new = not self.ledger_path.exists()
+        if not self.ledger_path.exists():
+            is_new = True
+        else:
+            self._migrate_ledger_schema_if_needed()
+            is_new = False
         notional = trade.qty * trade.entry_price
         with self.ledger_path.open("a", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh, delimiter=";")
             if is_new:
-                w.writerow([
-                    "OpenUTC", "CloseUTC", "Symbol", "Side", "Qty", "Entry", "Exit", "NotionalUSD",
-                    "MovePct", "NetPctFromEntry", "HoldHours", "Reason",
-                    "MFE_Pct", "MFE_USD", "MAE_Pct", "MAE_USD",
-                    "RatchetTriggers", "TrailStage", "TrailStop",
-                    "FeesUSD", "FundingUSD", "NetPnLUSD", "EquityUSD",
-                ])
+                w.writerow(self._LEDGER_HEADER)
             o_str = datetime.fromtimestamp(trade.entry_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             c_str = datetime.fromtimestamp(trade.exit_ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             w.writerow([

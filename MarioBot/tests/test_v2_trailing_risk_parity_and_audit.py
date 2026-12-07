@@ -296,6 +296,63 @@ class TestPersistenceAndTelemetryAnalytics(unittest.TestCase):
             self.assertIn("PROFIT_TRAIL", html_card)
             self.assertIn("Курки: <code>4</code>", html_card)
 
+    def test_legacy_vps_runtime_and_13col_ledger_hot_upgrade(self) -> None:
+        """Горячий апгрейд со старого VPS-коммита 50b562c: старый runtime JSON + старый 13-колоночный CSV мигрируют без потерь."""
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rt_dir = Path(tmp) / "runtime"
+            an_dir = Path(tmp) / "analytics"
+            slot_dir = rt_dir / "markov_alpha_top14_paper"
+            slot_dir.mkdir(parents=True, exist_ok=True)
+            # 1. Старый 10-польный JSON открытой позиции (без entry_atr, mfe, trail_*)
+            legacy_sol = {
+                "symbol": "SOLUSDT",
+                "slot_id": "markov_alpha_top14_paper",
+                "in_position": True,
+                "side": "SHORT",
+                "qty": 1.34,
+                "entry_price": 71.682831,
+                "entry_ts_ms": 1764302400000,
+                "stop_loss": 79.56,
+                "take_profit": None,
+                "entry_fee_usd": 0.048,
+            }
+            (slot_dir / "SOLUSDT.json").write_text(json.dumps(legacy_sol), encoding="utf-8")
+            store = MarioRuntimeStateStore(rt_dir)
+            loaded = store.load_slot_positions("markov_alpha_top14_paper", ["SOLUSDT"])
+            self.assertIn("SOLUSDT", loaded)
+            pos = loaded["SOLUSDT"]
+            self.assertAlmostEqual(pos.entry_price, 71.682831)
+            self.assertIsNone(pos.entry_atr)
+            self.assertFalse(pos.trail_armed)
+            self.assertEqual(pos.trail_state_blob, {})
+            # Восстановление исторического entry_atr из |SL - Entry| / 5.0
+            pos.entry_atr = abs(float(pos.stop_loss) - pos.entry_price) / 5.0
+            self.assertAlmostEqual(pos.entry_atr, 1.5754338, places=5)
+            store.save_symbol_position("markov_alpha_top14_paper", "SOLUSDT", pos)
+            reloaded = store.load_slot_positions("markov_alpha_top14_paper", ["SOLUSDT"])["SOLUSDT"]
+            self.assertAlmostEqual(reloaded.entry_atr or 0.0, 1.5754338, places=5)
+
+            # 2. Старый 13-колоночный CSV-леджер с VPS -> автомиграция в 23 колонки без потери EquityUSD
+            led_dir = an_dir / "LEDGERS"
+            led_dir.mkdir(parents=True, exist_ok=True)
+            led_file = led_dir / "trades_ledger_markov_alpha_top14_paper.csv"
+            led_file.write_text(
+                "OpenUTC;CloseUTC;Symbol;Side;Qty;Entry;Exit;MovePct;HoldHours;Reason;FeesUSD;NetPnLUSD;EquityUSD\n"
+                "2026-11-27 04:00:00;2026-11-28 04:00:00;BCHUSDT;SHORT;0.422;216.128385;209.670965;2.99;24.0;SIGNAL_EXIT;0.0898;2.64;1002.64\n"
+                "2026-11-27 04:00:00;2026-12-06 04:00:00;HBARUSDT;SHORT;1542.0;0.054625;0.049775;8.88;216.0;SIGNAL_EXIT;0.0805;7.40;1010.19\n",
+                encoding="utf-8",
+            )
+            an = LiveAnalyticsManager("markov_alpha_top14_paper", "PAPER", 1000.0, an_dir, ["SOLUSDT", "BCHUSDT", "HBARUSDT"])
+            pts = an.read_ledger_equity_points()
+            self.assertEqual(len(pts), 2)
+            self.assertAlmostEqual(pts[0][1], 1002.64, places=2)
+            self.assertAlmostEqual(pts[1][1], 1010.19, places=2)
+            header = led_file.read_text(encoding="utf-8").splitlines()[0].split(";")
+            self.assertEqual(len(header), 23)
+            self.assertEqual(header[-1], "EquityUSD")
+
 
 if __name__ == "__main__":
     unittest.main()
