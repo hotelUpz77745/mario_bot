@@ -160,7 +160,7 @@
         "_desc_sizing_guide": "ТРИ УНИФИЦИРОВАННЫХ РЕЖИМА САЙЗИНГА ПО ОБРАЗЦУ NVDA (БЕЗ ПЛЕЧА В РАСЧЁТАХ): 'risk_parity_atr' (выравнивание риска по 5*ATR SL, дефолт $25/сделку + опция автореинвеста risk_per_trade_equity_ratio) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT). Для мультиаккаунта скопируйте блок ниже под новым ID и задайте свои api_key_name / api_secret_name из .env.",
         "markov_alpha_top14_main": {
             "enabled": true,
-            "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+            "passport": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
             "api_key_name": "API_KEY",
             "api_secret_name": "API_SECRET",
             "start_balance_usd": 1000.0,
@@ -169,10 +169,10 @@
             "_desc_max_open_positions": "Максимум одновременно открытых позиций по этой стратегии (10 из 14 монет)",
             "sizing": {
                 "mode": "risk_parity_atr",
-                "_desc_mode": "Доступные режимы сайзинга: 'risk_parity_atr' (равный риск в $ до 5*ATR стопа, по образцу NVDA) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT)",
+                "_desc_mode": "Доступные режимы сайзинга: 'risk_parity_atr' (равный риск до 5*ATR стопа, по образцу NVDA) | 'reinvest' (доля от текущего equity) | 'fixed' (фиксированный объём в USDT)",
                 "reinvest": {
-                    "notional_equity_ratio": 0.22,
-                    "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.22 = 22% -> при $1,000 базовый сайз = $220)",
+                    "notional_equity_ratio": 0.12,
+                    "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.12 = 12% -> эталон ADR-020/028: 5Y Alpha14 $13,375.51 / DD 41.34% / Calmar 1.60)",
                     "apply_signal_multipliers": true,
                     "_desc_apply_signal_multipliers": "true = умножать базовый сайз на множители Маркова/ATR/BTC; false = входить строго ровно на equity * notional_equity_ratio"
                 },
@@ -183,10 +183,10 @@
                     "_desc_apply_signal_multipliers": "true = умножать fixed notional на множители Маркова/ATR/BTC; false = входить строго ровно на notional_usd"
                 },
                 "risk_parity_atr": {
-                    "risk_per_trade_usd": 25.0,
-                    "_desc_risk_per_trade_usd": "Фиксированный базовый риск до системного 5*ATR стопа на 1 сделку в USDT (25.0 = $25; доказанный максимум в рамках рисков на $1,000: сайз ~$210-$250 при 5*ATR=10-12%, 11d +$238.5 / DD 5.4%, 6M +101.4% / DD 17.1%, 5Y DD 44.8%). Работает при risk_per_trade_equity_ratio = null",
-                    "risk_per_trade_equity_ratio": null,
-                    "_desc_risk_per_trade_equity_ratio": "Опциональный автореинвест риска от текущего equity (null = выключен, берётся фиксированный risk_per_trade_usd; например 0.02 = 2.0% equity -> Calmar 0.98 / DD 43.7% или 0.025 = 2.5% equity -> 6M +153.4% / DD 49.8%)",
+                    "risk_per_trade_usd": 20.0,
+                    "_desc_risk_per_trade_usd": "Фоллбек фиксированного риска до 5*ATR стопа в USDT (20.0 = $20; работает только при risk_per_trade_equity_ratio = null; при $25 fix Alpha14 5Y = $7,812.80 / DD 40.96% / PF 1.96)",
+                    "risk_per_trade_equity_ratio": 0.02,
+                    "_desc_risk_per_trade_equity_ratio": "Автореинвест риска от текущего equity (0.02 = 2.0% -> на $1,000 даёт $20 риска/сделку; ADR-028 вердикт Alpha14 PR=0.10: 5Y $12,830.90 / DD 40.55% / Calmar 1.60 / PF 1.83, 6M +87.7% / PF 4.32, 11d +14.0%)",
                     "min_notional_usd": 100.0,
                     "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (100.0 = $100; по образцу NVDA)",
                     "max_notional_usd": 700.0,

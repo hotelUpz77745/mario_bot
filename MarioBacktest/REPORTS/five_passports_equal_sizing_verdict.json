@@ -1,0 +1,1883 @@
+{
+  "generated_utc": "2026-12-11T23:24:54.015524+00:00",
+  "funding_dir": "cache_funding",
+  "rows": [
+    {
+      "tag": "RP_$25_PR18",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "Alpha14__RP_$25_PR18",
+          "end_eq": 1173.08,
+          "net_pnl": 173.08,
+          "roi_pct": 17.31,
+          "peak_eq": 1276.74,
+          "min_eq": 970.95,
+          "cagr_pct": 17.3,
+          "max_dd_pct": 11.45,
+          "calmar": 1.51,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 40.18,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.1,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "Alpha14__RP_$25_PR18",
+          "end_eq": 1958.14,
+          "net_pnl": 958.14,
+          "roi_pct": 95.81,
+          "peak_eq": 2103.68,
+          "min_eq": 866.97,
+          "cagr_pct": 95.8,
+          "max_dd_pct": 20.99,
+          "calmar": 4.56,
+          "trades": 87,
+          "wr_pct": 56.3,
+          "pf": 2.97,
+          "avg_hold_d": 10.33,
+          "avg_mfe_pct": 12.23,
+          "ratchets": 0,
+          "funding": -8.81,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 75,
+            "STOP_LOSS": 6,
+            "OPPOSITE_SIGNAL": 1,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__RP_$25_PR18",
+          "end_eq": 7924.17,
+          "net_pnl": 6924.17,
+          "roi_pct": 692.42,
+          "peak_eq": 8070.06,
+          "min_eq": 696.32,
+          "cagr_pct": 50.0,
+          "max_dd_pct": 52.67,
+          "calmar": 0.95,
+          "trades": 1020,
+          "wr_pct": 40.8,
+          "pf": 1.9,
+          "avg_hold_d": 8.08,
+          "avg_mfe_pct": 12.82,
+          "ratchets": 0,
+          "funding": -344.69,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 911,
+            "STOP_LOSS": 91,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_PR18",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V2_TRAIL10__RP_$25_PR18",
+          "end_eq": 1173.08,
+          "net_pnl": 173.08,
+          "roi_pct": 17.31,
+          "peak_eq": 1276.74,
+          "min_eq": 970.95,
+          "cagr_pct": 17.3,
+          "max_dd_pct": 11.45,
+          "calmar": 1.51,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 40.18,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.1,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V2_TRAIL10__RP_$25_PR18",
+          "end_eq": 1967.28,
+          "net_pnl": 967.28,
+          "roi_pct": 96.73,
+          "peak_eq": 2097.8,
+          "min_eq": 866.97,
+          "cagr_pct": 96.7,
+          "max_dd_pct": 20.41,
+          "calmar": 4.74,
+          "trades": 107,
+          "wr_pct": 57.0,
+          "pf": 2.54,
+          "avg_hold_d": 8.3,
+          "avg_mfe_pct": 11.31,
+          "ratchets": 20,
+          "funding": -10.27,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 72,
+            "STOP_LOSS": 9,
+            "PROFIT_TRAIL": 19,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__RP_$25_PR18",
+          "end_eq": 7160.37,
+          "net_pnl": 6160.37,
+          "roi_pct": 616.04,
+          "peak_eq": 7293.12,
+          "min_eq": 666.9,
+          "cagr_pct": 47.1,
+          "max_dd_pct": 51.14,
+          "calmar": 0.92,
+          "trades": 1229,
+          "wr_pct": 42.6,
+          "pf": 1.65,
+          "avg_hold_d": 6.54,
+          "avg_mfe_pct": 12.11,
+          "ratchets": 193,
+          "funding": -237.71,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 900,
+            "PROFIT_TRAIL": 187,
+            "STOP_LOSS": 123,
+            "OPPOSITE_SIGNAL": 14,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_PR18",
+      "passport_id": "V3_HRON_MA",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_hron_ma_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_HRON_MA__RP_$25_PR18",
+          "end_eq": 1211.81,
+          "net_pnl": 211.81,
+          "roi_pct": 21.18,
+          "peak_eq": 1320.95,
+          "min_eq": 970.95,
+          "cagr_pct": 21.2,
+          "max_dd_pct": 10.78,
+          "calmar": 1.96,
+          "trades": 13,
+          "wr_pct": 61.5,
+          "pf": 5.43,
+          "avg_hold_d": 3.8,
+          "avg_mfe_pct": 12.52,
+          "ratchets": 7,
+          "funding": -0.48,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 1,
+            "MA_TRAIL_EXIT": 7,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V3_HRON_MA__RP_$25_PR18",
+          "end_eq": 2078.74,
+          "net_pnl": 1078.74,
+          "roi_pct": 107.87,
+          "peak_eq": 2189.13,
+          "min_eq": 866.97,
+          "cagr_pct": 107.9,
+          "max_dd_pct": 21.37,
+          "calmar": 5.05,
+          "trades": 142,
+          "wr_pct": 54.9,
+          "pf": 2.41,
+          "avg_hold_d": 6.02,
+          "avg_mfe_pct": 8.97,
+          "ratchets": 55,
+          "funding": -7.04,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 74,
+            "STOP_LOSS": 7,
+            "MA_TRAIL_EXIT": 54,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V3_HRON_MA__RP_$25_PR18",
+          "end_eq": 5283.26,
+          "net_pnl": 4283.26,
+          "roi_pct": 428.33,
+          "peak_eq": 5393.94,
+          "min_eq": 823.74,
+          "cagr_pct": 38.6,
+          "max_dd_pct": 40.9,
+          "calmar": 0.94,
+          "trades": 1619,
+          "wr_pct": 47.9,
+          "pf": 1.36,
+          "avg_hold_d": 4.85,
+          "avg_mfe_pct": 9.76,
+          "ratchets": 554,
+          "funding": -148.45,
+          "exit_reasons": {
+            "MA_TRAIL_EXIT": 528,
+            "SIDEWAYS_EXIT": 934,
+            "STOP_LOSS": 139,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_PR18",
+      "passport_id": "V3_RATCHET3",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet3_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_RATCHET3__RP_$25_PR18",
+          "end_eq": 1225.47,
+          "net_pnl": 225.47,
+          "roi_pct": 22.55,
+          "peak_eq": 1250.27,
+          "min_eq": 970.35,
+          "cagr_pct": 22.5,
+          "max_dd_pct": 6.29,
+          "calmar": 3.58,
+          "trades": 17,
+          "wr_pct": 94.1,
+          "pf": 12.46,
+          "avg_hold_d": 1.7,
+          "avg_mfe_pct": 9.96,
+          "ratchets": 36,
+          "funding": -0.06,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 16,
+            "SIDEWAYS_EXIT": 1
+          }
+        },
+        "6m": {
+          "label": "V3_RATCHET3__RP_$25_PR18",
+          "end_eq": 1955.35,
+          "net_pnl": 955.35,
+          "roi_pct": 95.53,
+          "peak_eq": 1980.14,
+          "min_eq": 918.85,
+          "cagr_pct": 95.5,
+          "max_dd_pct": 20.57,
+          "calmar": 4.64,
+          "trades": 224,
+          "wr_pct": 71.9,
+          "pf": 2.21,
+          "avg_hold_d": 2.46,
+          "avg_mfe_pct": 5.79,
+          "ratchets": 341,
+          "funding": -7.06,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 155,
+            "SIDEWAYS_EXIT": 58,
+            "STOP_LOSS": 9,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET3__RP_$25_PR18",
+          "end_eq": 3525.15,
+          "net_pnl": 2525.15,
+          "roi_pct": 252.51,
+          "peak_eq": 3548.46,
+          "min_eq": 649.99,
+          "cagr_pct": 28.0,
+          "max_dd_pct": 44.26,
+          "calmar": 0.63,
+          "trades": 2332,
+          "wr_pct": 65.6,
+          "pf": 1.25,
+          "avg_hold_d": 2.11,
+          "avg_mfe_pct": 5.53,
+          "ratchets": 3027,
+          "funding": -91.05,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1486,
+            "SIDEWAYS_EXIT": 704,
+            "STOP_LOSS": 130,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_PR18",
+      "passport_id": "V3_RATCHET5",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_RATCHET5__RP_$25_PR18",
+          "end_eq": 1238.48,
+          "net_pnl": 238.48,
+          "roi_pct": 23.85,
+          "peak_eq": 1258.17,
+          "min_eq": 978.3,
+          "cagr_pct": 23.8,
+          "max_dd_pct": 5.4,
+          "calmar": 4.42,
+          "trades": 15,
+          "wr_pct": 93.3,
+          "pf": 13.09,
+          "avg_hold_d": 2.22,
+          "avg_mfe_pct": 12.7,
+          "ratchets": 28,
+          "funding": 0.4,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 14,
+            "SIDEWAYS_EXIT": 1
+          }
+        },
+        "6m": {
+          "label": "V3_RATCHET5__RP_$25_PR18",
+          "end_eq": 2013.95,
+          "net_pnl": 1013.95,
+          "roi_pct": 101.4,
+          "peak_eq": 2033.64,
+          "min_eq": 865.28,
+          "cagr_pct": 101.4,
+          "max_dd_pct": 17.05,
+          "calmar": 5.95,
+          "trades": 183,
+          "wr_pct": 67.8,
+          "pf": 2.14,
+          "avg_hold_d": 3.7,
+          "avg_mfe_pct": 7.22,
+          "ratchets": 261,
+          "funding": -4.78,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 105,
+            "SIDEWAYS_EXIT": 65,
+            "STOP_LOSS": 11,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET5__RP_$25_PR18",
+          "end_eq": 4828.81,
+          "net_pnl": 3828.81,
+          "roi_pct": 382.88,
+          "peak_eq": 4847.03,
+          "min_eq": 722.92,
+          "cagr_pct": 36.1,
+          "max_dd_pct": 44.78,
+          "calmar": 0.81,
+          "trades": 2011,
+          "wr_pct": 61.4,
+          "pf": 1.34,
+          "avg_hold_d": 2.9,
+          "avg_mfe_pct": 6.71,
+          "ratchets": 2291,
+          "funding": -93.96,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1066,
+            "SIDEWAYS_EXIT": 796,
+            "STOP_LOSS": 137,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR18",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "Alpha14__RP_EQ2.0_PR18",
+          "end_eq": 1140.02,
+          "net_pnl": 140.02,
+          "roi_pct": 14.0,
+          "peak_eq": 1224.84,
+          "min_eq": 976.0,
+          "cagr_pct": 14.0,
+          "max_dd_pct": 9.82,
+          "calmar": 1.43,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 35.0,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.07,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "Alpha14__RP_EQ2.0_PR18",
+          "end_eq": 1985.46,
+          "net_pnl": 985.46,
+          "roi_pct": 98.55,
+          "peak_eq": 2153.59,
+          "min_eq": 901.2,
+          "cagr_pct": 98.5,
+          "max_dd_pct": 19.5,
+          "calmar": 5.05,
+          "trades": 87,
+          "wr_pct": 56.3,
+          "pf": 3.12,
+          "avg_hold_d": 10.41,
+          "avg_mfe_pct": 12.53,
+          "ratchets": 0,
+          "funding": -6.23,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 74,
+            "STOP_LOSS": 7,
+            "OPPOSITE_SIGNAL": 1,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__RP_EQ2.0_PR18",
+          "end_eq": 13233.05,
+          "net_pnl": 12233.05,
+          "roi_pct": 1223.3,
+          "peak_eq": 13520.57,
+          "min_eq": 751.02,
+          "cagr_pct": 65.9,
+          "max_dd_pct": 44.27,
+          "calmar": 1.49,
+          "trades": 1017,
+          "wr_pct": 40.9,
+          "pf": 1.82,
+          "avg_hold_d": 8.12,
+          "avg_mfe_pct": 12.84,
+          "ratchets": 0,
+          "funding": -542.21,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 909,
+            "STOP_LOSS": 90,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR18",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR18",
+          "end_eq": 1140.02,
+          "net_pnl": 140.02,
+          "roi_pct": 14.0,
+          "peak_eq": 1224.84,
+          "min_eq": 976.0,
+          "cagr_pct": 14.0,
+          "max_dd_pct": 9.82,
+          "calmar": 1.43,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 35.0,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.07,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR18",
+          "end_eq": 2009.81,
+          "net_pnl": 1009.81,
+          "roi_pct": 100.98,
+          "peak_eq": 2188.42,
+          "min_eq": 901.2,
+          "cagr_pct": 101.0,
+          "max_dd_pct": 19.64,
+          "calmar": 5.14,
+          "trades": 107,
+          "wr_pct": 57.0,
+          "pf": 2.73,
+          "avg_hold_d": 8.36,
+          "avg_mfe_pct": 11.55,
+          "ratchets": 20,
+          "funding": -8.23,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 71,
+            "STOP_LOSS": 10,
+            "PROFIT_TRAIL": 19,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR18",
+          "end_eq": 13637.48,
+          "net_pnl": 12637.48,
+          "roi_pct": 1263.75,
+          "peak_eq": 13941.75,
+          "min_eq": 677.1,
+          "cagr_pct": 66.8,
+          "max_dd_pct": 46.51,
+          "calmar": 1.44,
+          "trades": 1234,
+          "wr_pct": 42.9,
+          "pf": 1.68,
+          "avg_hold_d": 6.54,
+          "avg_mfe_pct": 12.1,
+          "ratchets": 194,
+          "funding": -401.91,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 904,
+            "PROFIT_TRAIL": 188,
+            "STOP_LOSS": 123,
+            "OPPOSITE_SIGNAL": 14,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR18",
+      "passport_id": "V3_HRON_MA",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_hron_ma_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_HRON_MA__RP_EQ2.0_PR18",
+          "end_eq": 1167.13,
+          "net_pnl": 167.13,
+          "roi_pct": 16.71,
+          "peak_eq": 1264.42,
+          "min_eq": 976.0,
+          "cagr_pct": 16.7,
+          "max_dd_pct": 10.24,
+          "calmar": 1.63,
+          "trades": 13,
+          "wr_pct": 61.5,
+          "pf": 4.6,
+          "avg_hold_d": 3.8,
+          "avg_mfe_pct": 12.52,
+          "ratchets": 7,
+          "funding": -0.44,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 1,
+            "MA_TRAIL_EXIT": 7,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V3_HRON_MA__RP_EQ2.0_PR18",
+          "end_eq": 2188.65,
+          "net_pnl": 1188.65,
+          "roi_pct": 118.86,
+          "peak_eq": 2372.3,
+          "min_eq": 901.2,
+          "cagr_pct": 118.9,
+          "max_dd_pct": 19.48,
+          "calmar": 6.1,
+          "trades": 143,
+          "wr_pct": 55.2,
+          "pf": 2.6,
+          "avg_hold_d": 6.02,
+          "avg_mfe_pct": 9.1,
+          "ratchets": 56,
+          "funding": -6.31,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 73,
+            "STOP_LOSS": 8,
+            "MA_TRAIL_EXIT": 55,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V3_HRON_MA__RP_EQ2.0_PR18",
+          "end_eq": 7847.61,
+          "net_pnl": 6847.61,
+          "roi_pct": 684.76,
+          "peak_eq": 8186.49,
+          "min_eq": 783.09,
+          "cagr_pct": 49.7,
+          "max_dd_pct": 52.16,
+          "calmar": 0.95,
+          "trades": 1613,
+          "wr_pct": 47.7,
+          "pf": 1.32,
+          "avg_hold_d": 4.87,
+          "avg_mfe_pct": 9.76,
+          "ratchets": 549,
+          "funding": -231.6,
+          "exit_reasons": {
+            "MA_TRAIL_EXIT": 523,
+            "SIDEWAYS_EXIT": 932,
+            "STOP_LOSS": 140,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR18",
+      "passport_id": "V3_RATCHET3",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet3_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_RATCHET3__RP_EQ2.0_PR18",
+          "end_eq": 1185.78,
+          "net_pnl": 185.78,
+          "roi_pct": 18.58,
+          "peak_eq": 1209.66,
+          "min_eq": 975.86,
+          "cagr_pct": 18.6,
+          "max_dd_pct": 5.12,
+          "calmar": 3.63,
+          "trades": 17,
+          "wr_pct": 94.1,
+          "pf": 10.8,
+          "avg_hold_d": 1.7,
+          "avg_mfe_pct": 9.96,
+          "ratchets": 36,
+          "funding": -0.06,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 16,
+            "SIDEWAYS_EXIT": 1
+          }
+        },
+        "6m": {
+          "label": "V3_RATCHET3__RP_EQ2.0_PR18",
+          "end_eq": 2040.87,
+          "net_pnl": 1040.87,
+          "roi_pct": 104.09,
+          "peak_eq": 2081.98,
+          "min_eq": 935.77,
+          "cagr_pct": 104.1,
+          "max_dd_pct": 21.83,
+          "calmar": 4.77,
+          "trades": 224,
+          "wr_pct": 71.9,
+          "pf": 2.32,
+          "avg_hold_d": 2.46,
+          "avg_mfe_pct": 5.79,
+          "ratchets": 341,
+          "funding": -6.67,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 155,
+            "SIDEWAYS_EXIT": 58,
+            "STOP_LOSS": 9,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET3__RP_EQ2.0_PR18",
+          "end_eq": 3907.96,
+          "net_pnl": 2907.96,
+          "roi_pct": 290.8,
+          "peak_eq": 3981.92,
+          "min_eq": 593.88,
+          "cagr_pct": 30.6,
+          "max_dd_pct": 48.74,
+          "calmar": 0.63,
+          "trades": 2343,
+          "wr_pct": 65.4,
+          "pf": 1.29,
+          "avg_hold_d": 2.11,
+          "avg_mfe_pct": 5.52,
+          "ratchets": 3032,
+          "funding": -78.4,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1490,
+            "SIDEWAYS_EXIT": 709,
+            "STOP_LOSS": 132,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR18",
+      "passport_id": "V3_RATCHET5",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_RATCHET5__RP_EQ2.0_PR18",
+          "end_eq": 1195.58,
+          "net_pnl": 195.58,
+          "roi_pct": 19.56,
+          "peak_eq": 1214.71,
+          "min_eq": 982.39,
+          "cagr_pct": 19.6,
+          "max_dd_pct": 4.38,
+          "calmar": 4.47,
+          "trades": 15,
+          "wr_pct": 93.3,
+          "pf": 11.21,
+          "avg_hold_d": 2.22,
+          "avg_mfe_pct": 12.7,
+          "ratchets": 28,
+          "funding": 0.31,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 14,
+            "SIDEWAYS_EXIT": 1
+          }
+        },
+        "6m": {
+          "label": "V3_RATCHET5__RP_EQ2.0_PR18",
+          "end_eq": 2112.63,
+          "net_pnl": 1112.63,
+          "roi_pct": 111.26,
+          "peak_eq": 2146.45,
+          "min_eq": 895.9,
+          "cagr_pct": 111.3,
+          "max_dd_pct": 17.98,
+          "calmar": 6.19,
+          "trades": 185,
+          "wr_pct": 68.1,
+          "pf": 2.28,
+          "avg_hold_d": 3.68,
+          "avg_mfe_pct": 7.19,
+          "ratchets": 262,
+          "funding": -4.2,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 106,
+            "SIDEWAYS_EXIT": 66,
+            "STOP_LOSS": 11,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET5__RP_EQ2.0_PR18",
+          "end_eq": 6168.42,
+          "net_pnl": 5168.42,
+          "roi_pct": 516.84,
+          "peak_eq": 6254.68,
+          "min_eq": 766.7,
+          "cagr_pct": 42.8,
+          "max_dd_pct": 42.41,
+          "calmar": 1.01,
+          "trades": 2015,
+          "wr_pct": 61.4,
+          "pf": 1.31,
+          "avg_hold_d": 2.9,
+          "avg_mfe_pct": 6.71,
+          "ratchets": 2295,
+          "funding": -123.74,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1069,
+            "SIDEWAYS_EXIT": 797,
+            "STOP_LOSS": 137,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "REINV12_NATIVE",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "Alpha14__REINV12_NATIVE",
+          "end_eq": 1083.39,
+          "net_pnl": 83.39,
+          "roi_pct": 8.34,
+          "peak_eq": 1133.68,
+          "min_eq": 985.87,
+          "cagr_pct": 8.3,
+          "max_dd_pct": 6.28,
+          "calmar": 1.33,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 36.82,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.05,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "Alpha14__REINV12_NATIVE",
+          "end_eq": 1486.97,
+          "net_pnl": 486.97,
+          "roi_pct": 48.7,
+          "peak_eq": 1570.76,
+          "min_eq": 939.31,
+          "cagr_pct": 48.7,
+          "max_dd_pct": 12.73,
+          "calmar": 3.83,
+          "trades": 87,
+          "wr_pct": 56.3,
+          "pf": 2.92,
+          "avg_hold_d": 10.41,
+          "avg_mfe_pct": 12.53,
+          "ratchets": 0,
+          "funding": -3.39,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 74,
+            "STOP_LOSS": 7,
+            "OPPOSITE_SIGNAL": 1,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__REINV12_NATIVE",
+          "end_eq": 13375.51,
+          "net_pnl": 12375.51,
+          "roi_pct": 1237.55,
+          "peak_eq": 14134.44,
+          "min_eq": 846.16,
+          "cagr_pct": 66.2,
+          "max_dd_pct": 41.34,
+          "calmar": 1.6,
+          "trades": 1013,
+          "wr_pct": 41.0,
+          "pf": 1.85,
+          "avg_hold_d": 8.12,
+          "avg_mfe_pct": 12.85,
+          "ratchets": 0,
+          "funding": -440.11,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 905,
+            "STOP_LOSS": 90,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "REINV12_NATIVE",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "V2_TRAIL10__REINV12_NATIVE",
+          "end_eq": 1083.39,
+          "net_pnl": 83.39,
+          "roi_pct": 8.34,
+          "peak_eq": 1133.68,
+          "min_eq": 985.87,
+          "cagr_pct": 8.3,
+          "max_dd_pct": 6.28,
+          "calmar": 1.33,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 36.82,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.05,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V2_TRAIL10__REINV12_NATIVE",
+          "end_eq": 1495.27,
+          "net_pnl": 495.27,
+          "roi_pct": 49.53,
+          "peak_eq": 1580.11,
+          "min_eq": 939.31,
+          "cagr_pct": 49.5,
+          "max_dd_pct": 12.35,
+          "calmar": 4.01,
+          "trades": 107,
+          "wr_pct": 57.0,
+          "pf": 2.54,
+          "avg_hold_d": 8.36,
+          "avg_mfe_pct": 11.55,
+          "ratchets": 20,
+          "funding": -4.54,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 71,
+            "STOP_LOSS": 10,
+            "PROFIT_TRAIL": 19,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__REINV12_NATIVE",
+          "end_eq": 12664.01,
+          "net_pnl": 11664.01,
+          "roi_pct": 1166.4,
+          "peak_eq": 13394.82,
+          "min_eq": 837.82,
+          "cagr_pct": 64.4,
+          "max_dd_pct": 44.9,
+          "calmar": 1.44,
+          "trades": 1228,
+          "wr_pct": 42.8,
+          "pf": 1.69,
+          "avg_hold_d": 6.54,
+          "avg_mfe_pct": 12.07,
+          "ratchets": 191,
+          "funding": -315.13,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 904,
+            "PROFIT_TRAIL": 185,
+            "STOP_LOSS": 119,
+            "OPPOSITE_SIGNAL": 15,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "REINV12_NATIVE",
+      "passport_id": "V3_RATCHET5",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "11d": {
+          "label": "V3_RATCHET5__REINV12_NATIVE",
+          "end_eq": 1116.16,
+          "net_pnl": 116.16,
+          "roi_pct": 11.62,
+          "peak_eq": 1126.8,
+          "min_eq": 989.47,
+          "cagr_pct": 11.6,
+          "max_dd_pct": 2.65,
+          "calmar": 4.38,
+          "trades": 15,
+          "wr_pct": 93.3,
+          "pf": 11.91,
+          "avg_hold_d": 2.22,
+          "avg_mfe_pct": 12.7,
+          "ratchets": 28,
+          "funding": 0.19,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 14,
+            "SIDEWAYS_EXIT": 1
+          }
+        },
+        "6m": {
+          "label": "V3_RATCHET5__REINV12_NATIVE",
+          "end_eq": 1539.89,
+          "net_pnl": 539.89,
+          "roi_pct": 53.99,
+          "peak_eq": 1554.58,
+          "min_eq": 937.88,
+          "cagr_pct": 54.0,
+          "max_dd_pct": 12.43,
+          "calmar": 4.34,
+          "trades": 185,
+          "wr_pct": 68.1,
+          "pf": 2.17,
+          "avg_hold_d": 3.68,
+          "avg_mfe_pct": 7.19,
+          "ratchets": 262,
+          "funding": -2.12,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 106,
+            "SIDEWAYS_EXIT": 66,
+            "STOP_LOSS": 11,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET5__REINV12_NATIVE",
+          "end_eq": 5117.08,
+          "net_pnl": 4117.08,
+          "roi_pct": 411.71,
+          "peak_eq": 5162.22,
+          "min_eq": 858.31,
+          "cagr_pct": 37.7,
+          "max_dd_pct": 27.17,
+          "calmar": 1.39,
+          "trades": 2010,
+          "wr_pct": 61.5,
+          "pf": 1.45,
+          "avg_hold_d": 2.9,
+          "avg_mfe_pct": 6.7,
+          "ratchets": 2278,
+          "funding": -69.49,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1066,
+            "SIDEWAYS_EXIT": 795,
+            "STOP_LOSS": 137,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_NATIVE",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "Alpha14__RP_$25_NATIVE",
+          "end_eq": 1173.08,
+          "net_pnl": 173.08,
+          "roi_pct": 17.31,
+          "peak_eq": 1276.74,
+          "min_eq": 970.95,
+          "cagr_pct": 17.3,
+          "max_dd_pct": 11.45,
+          "calmar": 1.51,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 40.18,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.1,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "Alpha14__RP_$25_NATIVE",
+          "end_eq": 1640.28,
+          "net_pnl": 640.28,
+          "roi_pct": 64.03,
+          "peak_eq": 1760.3,
+          "min_eq": 922.41,
+          "cagr_pct": 64.0,
+          "max_dd_pct": 18.46,
+          "calmar": 3.47,
+          "trades": 67,
+          "wr_pct": 53.7,
+          "pf": 2.88,
+          "avg_hold_d": 11.65,
+          "avg_mfe_pct": 12.81,
+          "ratchets": 0,
+          "funding": -11.18,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 57,
+            "STOP_LOSS": 4,
+            "OPPOSITE_SIGNAL": 1,
+            "END_OF_SIM": 5
+          }
+        },
+        "is_3y": {
+          "label": "Alpha14__RP_$25_NATIVE",
+          "end_eq": 3836.74,
+          "net_pnl": 2836.74,
+          "roi_pct": 283.67,
+          "peak_eq": 4983.99,
+          "min_eq": 822.98,
+          "cagr_pct": 56.5,
+          "max_dd_pct": 40.96,
+          "calmar": 1.38,
+          "trades": 538,
+          "wr_pct": 38.3,
+          "pf": 1.7,
+          "avg_hold_d": 7.98,
+          "avg_mfe_pct": 12.56,
+          "ratchets": 0,
+          "funding": -222.29,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 480,
+            "STOP_LOSS": 48,
+            "OPPOSITE_SIGNAL": 5,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "Alpha14__RP_$25_NATIVE",
+          "end_eq": 4053.49,
+          "net_pnl": 3053.49,
+          "roi_pct": 305.35,
+          "peak_eq": 4199.38,
+          "min_eq": 888.27,
+          "cagr_pct": 94.6,
+          "max_dd_pct": 30.86,
+          "calmar": 3.07,
+          "trades": 407,
+          "wr_pct": 44.7,
+          "pf": 1.99,
+          "avg_hold_d": 8.55,
+          "avg_mfe_pct": 12.68,
+          "ratchets": 0,
+          "funding": -84.6,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 358,
+            "STOP_LOSS": 38,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__RP_$25_NATIVE",
+          "end_eq": 7812.8,
+          "net_pnl": 6812.8,
+          "roi_pct": 681.28,
+          "peak_eq": 7958.69,
+          "min_eq": 822.98,
+          "cagr_pct": 49.6,
+          "max_dd_pct": 40.96,
+          "calmar": 1.21,
+          "trades": 945,
+          "wr_pct": 41.6,
+          "pf": 1.96,
+          "avg_hold_d": 8.26,
+          "avg_mfe_pct": 13.14,
+          "ratchets": 0,
+          "funding": -324.16,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 844,
+            "STOP_LOSS": 84,
+            "OPPOSITE_SIGNAL": 12,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_$25_NATIVE",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "V2_TRAIL10__RP_$25_NATIVE",
+          "end_eq": 1173.08,
+          "net_pnl": 173.08,
+          "roi_pct": 17.31,
+          "peak_eq": 1276.74,
+          "min_eq": 970.95,
+          "cagr_pct": 17.3,
+          "max_dd_pct": 11.45,
+          "calmar": 1.51,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 40.18,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.1,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V2_TRAIL10__RP_$25_NATIVE",
+          "end_eq": 1670.16,
+          "net_pnl": 670.16,
+          "roi_pct": 67.02,
+          "peak_eq": 1822.69,
+          "min_eq": 922.41,
+          "cagr_pct": 67.0,
+          "max_dd_pct": 20.33,
+          "calmar": 3.3,
+          "trades": 84,
+          "wr_pct": 54.8,
+          "pf": 2.44,
+          "avg_hold_d": 8.75,
+          "avg_mfe_pct": 11.73,
+          "ratchets": 18,
+          "funding": -11.07,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 52,
+            "PROFIT_TRAIL": 17,
+            "STOP_LOSS": 7,
+            "OPPOSITE_SIGNAL": 3,
+            "END_OF_SIM": 5
+          }
+        },
+        "is_3y": {
+          "label": "V2_TRAIL10__RP_$25_NATIVE",
+          "end_eq": 3085.14,
+          "net_pnl": 2085.14,
+          "roi_pct": 208.51,
+          "peak_eq": 4436.82,
+          "min_eq": 859.52,
+          "cagr_pct": 45.5,
+          "max_dd_pct": 40.72,
+          "calmar": 1.12,
+          "trades": 628,
+          "wr_pct": 40.1,
+          "pf": 1.43,
+          "avg_hold_d": 6.6,
+          "avg_mfe_pct": 11.96,
+          "ratchets": 93,
+          "funding": -161.57,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 463,
+            "PROFIT_TRAIL": 92,
+            "STOP_LOSS": 62,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "V2_TRAIL10__RP_$25_NATIVE",
+          "end_eq": 4049.32,
+          "net_pnl": 3049.32,
+          "roi_pct": 304.93,
+          "peak_eq": 4182.06,
+          "min_eq": 888.27,
+          "cagr_pct": 94.6,
+          "max_dd_pct": 27.09,
+          "calmar": 3.49,
+          "trades": 492,
+          "wr_pct": 46.8,
+          "pf": 1.84,
+          "avg_hold_d": 6.94,
+          "avg_mfe_pct": 11.9,
+          "ratchets": 82,
+          "funding": -64.83,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 355,
+            "STOP_LOSS": 45,
+            "PROFIT_TRAIL": 80,
+            "OPPOSITE_SIGNAL": 7,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__RP_$25_NATIVE",
+          "end_eq": 6670.94,
+          "net_pnl": 5670.94,
+          "roi_pct": 567.09,
+          "peak_eq": 6803.69,
+          "min_eq": 859.52,
+          "cagr_pct": 45.0,
+          "max_dd_pct": 40.72,
+          "calmar": 1.11,
+          "trades": 1131,
+          "wr_pct": 43.1,
+          "pf": 1.65,
+          "avg_hold_d": 6.72,
+          "avg_mfe_pct": 12.34,
+          "ratchets": 176,
+          "funding": -227.25,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 827,
+            "PROFIT_TRAIL": 173,
+            "STOP_LOSS": 112,
+            "OPPOSITE_SIGNAL": 14,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR10",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "Alpha14__RP_EQ2.0_PR10",
+          "end_eq": 1140.02,
+          "net_pnl": 140.02,
+          "roi_pct": 14.0,
+          "peak_eq": 1224.84,
+          "min_eq": 976.0,
+          "cagr_pct": 14.0,
+          "max_dd_pct": 9.82,
+          "calmar": 1.43,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 35.0,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.07,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "Alpha14__RP_EQ2.0_PR10",
+          "end_eq": 1877.13,
+          "net_pnl": 877.13,
+          "roi_pct": 87.71,
+          "peak_eq": 2019.95,
+          "min_eq": 932.95,
+          "cagr_pct": 87.7,
+          "max_dd_pct": 18.21,
+          "calmar": 4.82,
+          "trades": 69,
+          "wr_pct": 65.2,
+          "pf": 4.32,
+          "avg_hold_d": 12.17,
+          "avg_mfe_pct": 13.94,
+          "ratchets": 0,
+          "funding": -10.9,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 59,
+            "STOP_LOSS": 5,
+            "END_OF_SIM": 5
+          }
+        },
+        "is_3y": {
+          "label": "Alpha14__RP_EQ2.0_PR10",
+          "end_eq": 3909.1,
+          "net_pnl": 2909.1,
+          "roi_pct": 290.91,
+          "peak_eq": 6199.02,
+          "min_eq": 801.08,
+          "cagr_pct": 57.5,
+          "max_dd_pct": 39.26,
+          "calmar": 1.46,
+          "trades": 537,
+          "wr_pct": 38.4,
+          "pf": 1.46,
+          "avg_hold_d": 8.0,
+          "avg_mfe_pct": 12.64,
+          "ratchets": 0,
+          "funding": -306.52,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 476,
+            "STOP_LOSS": 51,
+            "OPPOSITE_SIGNAL": 5,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "Alpha14__RP_EQ2.0_PR10",
+          "end_eq": 5526.23,
+          "net_pnl": 4526.23,
+          "roi_pct": 452.62,
+          "peak_eq": 5810.26,
+          "min_eq": 900.0,
+          "cagr_pct": 125.6,
+          "max_dd_pct": 40.79,
+          "calmar": 3.08,
+          "trades": 367,
+          "wr_pct": 45.2,
+          "pf": 1.87,
+          "avg_hold_d": 9.1,
+          "avg_mfe_pct": 13.95,
+          "ratchets": 0,
+          "funding": -121.1,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 324,
+            "STOP_LOSS": 31,
+            "OPPOSITE_SIGNAL": 7,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__RP_EQ2.0_PR10",
+          "end_eq": 12830.9,
+          "net_pnl": 11830.9,
+          "roi_pct": 1183.09,
+          "peak_eq": 13118.41,
+          "min_eq": 801.08,
+          "cagr_pct": 64.9,
+          "max_dd_pct": 40.55,
+          "calmar": 1.6,
+          "trades": 941,
+          "wr_pct": 41.7,
+          "pf": 1.83,
+          "avg_hold_d": 8.3,
+          "avg_mfe_pct": 13.06,
+          "ratchets": 0,
+          "funding": -543.26,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 838,
+            "STOP_LOSS": 86,
+            "OPPOSITE_SIGNAL": 12,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.0_PR10",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.1,
+      "results": {
+        "11d": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR10",
+          "end_eq": 1140.02,
+          "net_pnl": 140.02,
+          "roi_pct": 14.0,
+          "peak_eq": 1224.84,
+          "min_eq": 976.0,
+          "cagr_pct": 14.0,
+          "max_dd_pct": 9.82,
+          "calmar": 1.43,
+          "trades": 7,
+          "wr_pct": 85.7,
+          "pf": 35.0,
+          "avg_hold_d": 7.31,
+          "avg_mfe_pct": 20.21,
+          "ratchets": 0,
+          "funding": 0.07,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 2,
+            "END_OF_SIM": 5
+          }
+        },
+        "6m": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR10",
+          "end_eq": 1793.74,
+          "net_pnl": 793.74,
+          "roi_pct": 79.37,
+          "peak_eq": 1923.8,
+          "min_eq": 932.95,
+          "cagr_pct": 79.4,
+          "max_dd_pct": 19.95,
+          "calmar": 3.98,
+          "trades": 89,
+          "wr_pct": 57.3,
+          "pf": 2.67,
+          "avg_hold_d": 8.61,
+          "avg_mfe_pct": 11.52,
+          "ratchets": 18,
+          "funding": -9.22,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 60,
+            "PROFIT_TRAIL": 16,
+            "STOP_LOSS": 7,
+            "OPPOSITE_SIGNAL": 2,
+            "END_OF_SIM": 4
+          }
+        },
+        "is_3y": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR10",
+          "end_eq": 3505.61,
+          "net_pnl": 2505.61,
+          "roi_pct": 250.56,
+          "peak_eq": 5350.87,
+          "min_eq": 796.8,
+          "cagr_pct": 51.9,
+          "max_dd_pct": 40.43,
+          "calmar": 1.28,
+          "trades": 629,
+          "wr_pct": 40.5,
+          "pf": 1.38,
+          "avg_hold_d": 6.55,
+          "avg_mfe_pct": 12.04,
+          "ratchets": 96,
+          "funding": -201.51,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 459,
+            "PROFIT_TRAIL": 95,
+            "STOP_LOSS": 64,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR10",
+          "end_eq": 5910.31,
+          "net_pnl": 4910.31,
+          "roi_pct": 491.03,
+          "peak_eq": 6214.58,
+          "min_eq": 900.0,
+          "cagr_pct": 132.9,
+          "max_dd_pct": 36.75,
+          "calmar": 3.62,
+          "trades": 453,
+          "wr_pct": 46.8,
+          "pf": 1.72,
+          "avg_hold_d": 7.08,
+          "avg_mfe_pct": 13.16,
+          "ratchets": 83,
+          "funding": -98.96,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 315,
+            "STOP_LOSS": 44,
+            "PROFIT_TRAIL": 81,
+            "OPPOSITE_SIGNAL": 8,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__RP_EQ2.0_PR10",
+          "end_eq": 12863.6,
+          "net_pnl": 11863.6,
+          "roi_pct": 1186.36,
+          "peak_eq": 13167.87,
+          "min_eq": 796.8,
+          "cagr_pct": 64.9,
+          "max_dd_pct": 40.43,
+          "calmar": 1.61,
+          "trades": 1125,
+          "wr_pct": 43.4,
+          "pf": 1.7,
+          "avg_hold_d": 6.71,
+          "avg_mfe_pct": 12.42,
+          "ratchets": 179,
+          "funding": -383.85,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 818,
+            "PROFIT_TRAIL": 176,
+            "STOP_LOSS": 112,
+            "OPPOSITE_SIGNAL": 14,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.5_PR18",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.18,
+      "results": {
+        "6m": {
+          "label": "Alpha14__RP_EQ2.5_PR18",
+          "end_eq": 2310.79,
+          "net_pnl": 1310.79,
+          "roi_pct": 131.08,
+          "peak_eq": 2535.02,
+          "min_eq": 868.88,
+          "cagr_pct": 131.1,
+          "max_dd_pct": 22.62,
+          "calmar": 5.79,
+          "trades": 84,
+          "wr_pct": 58.3,
+          "pf": 3.48,
+          "avg_hold_d": 10.65,
+          "avg_mfe_pct": 12.64,
+          "ratchets": 0,
+          "funding": -7.74,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 73,
+            "STOP_LOSS": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "Alpha14__RP_EQ2.5_PR18",
+          "end_eq": 13529.86,
+          "net_pnl": 12529.86,
+          "roi_pct": 1252.99,
+          "peak_eq": 13817.37,
+          "min_eq": 728.98,
+          "cagr_pct": 66.6,
+          "max_dd_pct": 51.9,
+          "calmar": 1.28,
+          "trades": 1011,
+          "wr_pct": 41.0,
+          "pf": 1.78,
+          "avg_hold_d": 8.14,
+          "avg_mfe_pct": 12.9,
+          "ratchets": 0,
+          "funding": -564.98,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 903,
+            "STOP_LOSS": 90,
+            "OPPOSITE_SIGNAL": 13,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.5_PR18",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.18,
+      "results": {
+        "6m": {
+          "label": "V2_TRAIL10__RP_EQ2.5_PR18",
+          "end_eq": 2098.2,
+          "net_pnl": 1098.2,
+          "roi_pct": 109.82,
+          "peak_eq": 2323.03,
+          "min_eq": 868.88,
+          "cagr_pct": 109.8,
+          "max_dd_pct": 26.19,
+          "calmar": 4.19,
+          "trades": 105,
+          "wr_pct": 57.1,
+          "pf": 2.65,
+          "avg_hold_d": 8.43,
+          "avg_mfe_pct": 11.0,
+          "ratchets": 19,
+          "funding": -10.14,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 71,
+            "STOP_LOSS": 10,
+            "PROFIT_TRAIL": 18,
+            "OPPOSITE_SIGNAL": 1,
+            "END_OF_SIM": 5
+          }
+        },
+        "5y": {
+          "label": "V2_TRAIL10__RP_EQ2.5_PR18",
+          "end_eq": 14150.28,
+          "net_pnl": 13150.28,
+          "roi_pct": 1315.03,
+          "peak_eq": 14454.55,
+          "min_eq": 647.6,
+          "cagr_pct": 68.1,
+          "max_dd_pct": 52.62,
+          "calmar": 1.29,
+          "trades": 1227,
+          "wr_pct": 42.9,
+          "pf": 1.66,
+          "avg_hold_d": 6.56,
+          "avg_mfe_pct": 12.15,
+          "ratchets": 194,
+          "funding": -431.82,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 899,
+            "PROFIT_TRAIL": 188,
+            "STOP_LOSS": 121,
+            "OPPOSITE_SIGNAL": 14,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "RP_EQ2.5_PR18",
+      "passport_id": "V3_RATCHET5",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "6m": {
+          "label": "V3_RATCHET5__RP_EQ2.5_PR18",
+          "end_eq": 2534.02,
+          "net_pnl": 1534.02,
+          "roi_pct": 153.4,
+          "peak_eq": 2584.93,
+          "min_eq": 867.86,
+          "cagr_pct": 153.4,
+          "max_dd_pct": 21.07,
+          "calmar": 7.28,
+          "trades": 182,
+          "wr_pct": 68.1,
+          "pf": 2.43,
+          "avg_hold_d": 3.7,
+          "avg_mfe_pct": 7.25,
+          "ratchets": 261,
+          "funding": -5.11,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 105,
+            "SIDEWAYS_EXIT": 65,
+            "STOP_LOSS": 10,
+            "OPPOSITE_SIGNAL": 2
+          }
+        },
+        "5y": {
+          "label": "V3_RATCHET5__RP_EQ2.5_PR18",
+          "end_eq": 6337.12,
+          "net_pnl": 5337.12,
+          "roi_pct": 533.71,
+          "peak_eq": 6423.37,
+          "min_eq": 712.47,
+          "cagr_pct": 43.6,
+          "max_dd_pct": 49.77,
+          "calmar": 0.88,
+          "trades": 2004,
+          "wr_pct": 61.4,
+          "pf": 1.28,
+          "avg_hold_d": 2.9,
+          "avg_mfe_pct": 6.7,
+          "ratchets": 2284,
+          "funding": -144.15,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 1062,
+            "SIDEWAYS_EXIT": 793,
+            "STOP_LOSS": 137,
+            "OPPOSITE_SIGNAL": 12
+          }
+        }
+      }
+    },
+    {
+      "tag": "IS_OOS_RPEQ20",
+      "passport_id": "Alpha14",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json",
+      "port_risk": 0.18,
+      "results": {
+        "is_3y": {
+          "label": "Alpha14__IS_OOS_RPEQ20",
+          "end_eq": 4353.52,
+          "net_pnl": 3353.52,
+          "roi_pct": 335.35,
+          "peak_eq": 6679.18,
+          "min_eq": 751.02,
+          "cagr_pct": 63.2,
+          "max_dd_pct": 44.27,
+          "calmar": 1.43,
+          "trades": 610,
+          "wr_pct": 37.5,
+          "pf": 1.5,
+          "avg_hold_d": 7.77,
+          "avg_mfe_pct": 12.12,
+          "ratchets": 0,
+          "funding": -307.99,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 545,
+            "STOP_LOSS": 54,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "Alpha14__IS_OOS_RPEQ20",
+          "end_eq": 5648.89,
+          "net_pnl": 4648.89,
+          "roi_pct": 464.89,
+          "peak_eq": 5936.41,
+          "min_eq": 900.0,
+          "cagr_pct": 128.0,
+          "max_dd_pct": 43.03,
+          "calmar": 2.97,
+          "trades": 411,
+          "wr_pct": 44.8,
+          "pf": 1.78,
+          "avg_hold_d": 8.53,
+          "avg_mfe_pct": 13.38,
+          "ratchets": 0,
+          "funding": -119.35,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 363,
+            "STOP_LOSS": 37,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "IS_OOS_RPEQ20",
+      "passport_id": "V2_TRAIL10",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json",
+      "port_risk": 0.18,
+      "results": {
+        "is_3y": {
+          "label": "V2_TRAIL10__IS_OOS_RPEQ20",
+          "end_eq": 4256.78,
+          "net_pnl": 3256.78,
+          "roi_pct": 325.68,
+          "peak_eq": 6741.49,
+          "min_eq": 677.1,
+          "cagr_pct": 62.0,
+          "max_dd_pct": 46.51,
+          "calmar": 1.33,
+          "trades": 731,
+          "wr_pct": 40.1,
+          "pf": 1.41,
+          "avg_hold_d": 6.32,
+          "avg_mfe_pct": 11.6,
+          "ratchets": 111,
+          "funding": -214.44,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 540,
+            "PROFIT_TRAIL": 107,
+            "STOP_LOSS": 73,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        },
+        "oos_2y": {
+          "label": "V2_TRAIL10__IS_OOS_RPEQ20",
+          "end_eq": 5661.73,
+          "net_pnl": 4661.73,
+          "roi_pct": 466.17,
+          "peak_eq": 5966.01,
+          "min_eq": 900.0,
+          "cagr_pct": 128.2,
+          "max_dd_pct": 40.19,
+          "calmar": 3.19,
+          "trades": 505,
+          "wr_pct": 46.3,
+          "pf": 1.65,
+          "avg_hold_d": 6.82,
+          "avg_mfe_pct": 12.67,
+          "ratchets": 84,
+          "funding": -99.82,
+          "exit_reasons": {
+            "SIDEWAYS_EXIT": 362,
+            "STOP_LOSS": 50,
+            "PROFIT_TRAIL": 82,
+            "OPPOSITE_SIGNAL": 6,
+            "END_OF_SIM": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "IS_OOS_RPEQ20",
+      "passport_id": "V3_RATCHET5",
+      "file": "markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v3_ratchet5_1h.json",
+      "port_risk": 0.18,
+      "results": {
+        "is_3y": {
+          "label": "V3_RATCHET5__IS_OOS_RPEQ20",
+          "end_eq": 1460.31,
+          "net_pnl": 460.31,
+          "roi_pct": 46.03,
+          "peak_eq": 2329.57,
+          "min_eq": 766.7,
+          "cagr_pct": 13.4,
+          "max_dd_pct": 38.37,
+          "calmar": 0.35,
+          "trades": 1182,
+          "wr_pct": 59.5,
+          "pf": 1.07,
+          "avg_hold_d": 2.8,
+          "avg_mfe_pct": 6.51,
+          "ratchets": 1238,
+          "funding": -61.82,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 615,
+            "SIDEWAYS_EXIT": 475,
+            "STOP_LOSS": 85,
+            "OPPOSITE_SIGNAL": 3,
+            "END_OF_SIM": 4
+          }
+        },
+        "oos_2y": {
+          "label": "V3_RATCHET5__IS_OOS_RPEQ20",
+          "end_eq": 5132.31,
+          "net_pnl": 4132.31,
+          "roi_pct": 413.23,
+          "peak_eq": 5209.93,
+          "min_eq": 936.84,
+          "cagr_pct": 117.8,
+          "max_dd_pct": 30.0,
+          "calmar": 3.93,
+          "trades": 834,
+          "wr_pct": 63.5,
+          "pf": 1.54,
+          "avg_hold_d": 3.04,
+          "avg_mfe_pct": 6.97,
+          "ratchets": 1059,
+          "funding": -51.82,
+          "exit_reasons": {
+            "PROFIT_TRAIL": 451,
+            "SIDEWAYS_EXIT": 322,
+            "STOP_LOSS": 53,
+            "OPPOSITE_SIGNAL": 8
+          }
+        }
+      }
+    }
+  ]
+}

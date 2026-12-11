@@ -81,11 +81,11 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         self.assertEqual(passport.capital.sizing_mode, "risk_parity_atr")
         self.assertIsNone(passport.capital.leverage)
         self.assertEqual(passport.capital.max_open_positions, 10)
-        self.assertAlmostEqual(passport.capital.risk_parity_risk_per_trade_usd or 0.0, 25.0)
-        self.assertIsNone(passport.capital.risk_parity_risk_equity_ratio)
+        self.assertAlmostEqual(passport.capital.risk_parity_risk_per_trade_usd or 0.0, 20.0)
+        self.assertAlmostEqual(passport.capital.risk_parity_risk_equity_ratio or 0.0, 0.02)
         self.assertAlmostEqual(passport.capital.risk_parity_min_notional_usd or 0.0, 100.0)
         self.assertAlmostEqual(passport.capital.risk_parity_max_notional_usd or 0.0, 700.0)
-        self.assertAlmostEqual(passport.capital.reinvest_notional_equity_ratio or 0.0, 0.22)
+        self.assertAlmostEqual(passport.capital.reinvest_notional_equity_ratio or 0.0, 0.12)
         self.assertAlmostEqual(passport.capital.fixed_notional_usd or 0.0, 220.0)
         self.assertTrue(bool(passport.signal.params["exit_on_sideways"]))
         self.assertEqual(int(passport.signal.params["recalibrate_interval_days"]), 3)
@@ -93,7 +93,7 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
         self.assertEqual(passport.market_sentinel.benchmark_symbol, "BTCUSDT")
         self.assertTrue(passport.portfolio_risk.enabled)
         self.assertEqual(passport.portfolio_risk.max_same_side_positions, 5)
-        self.assertAlmostEqual(passport.portfolio_risk.max_portfolio_risk_ratio or 0.0, 0.18)
+        self.assertAlmostEqual(passport.portfolio_risk.max_portfolio_risk_ratio or 0.0, 0.10)
         self.assertTrue(passport.portfolio_risk.funding_guard_enabled)
 
         orch, _agg = build_prod_runtime()
@@ -170,10 +170,10 @@ class TestAlpha14CompoundingPassport(unittest.TestCase):
             if plan is not None:
                 opened += 1
 
-        # 5 LONG (same_side=5) + SHORTs до исчерпания 18% портфельного риск-бюджета ($25/сделку = 2.5% -> 5L + 3S = 8 сделок!)
+        # 5 LONG (same_side=5) + SHORT до исчерпания 10% портфельного риск-бюджета (2.0% eq = $20/сделку -> 6 сделок!)
         self.assertEqual(sum(1 for p in broker.positions.values() if p.side == "LONG"), 5)
-        self.assertGreaterEqual(opened, 7)
-        self.assertLessEqual(opened, 9)
+        self.assertEqual(opened, 6)
+        self.assertLessEqual(opened, 10)
 
     def test_three_new_exit_mechanics_unit(self) -> None:
         from MarioBot.CORE.models import OpenPosition

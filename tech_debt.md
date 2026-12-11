@@ -547,6 +547,37 @@ https://www.youtube.com/watch?v=DAHzFUyPgeU
   * `$1,000.00 -> $1,369.88` (**`+$369.88` / `+36.99%`**), `Peak $1,423.16`, `Min $990.69`, `MaxDD 8.54%`, `25` сделок (`WR 92.0%`, `PF 17.04`).
 * **Статус VPS (`MarioPaper`):** бот запущен на новой ветке (`v3_ratchet5_1h` + `risk_parity_atr $25`, `max_log_lines=15000`), все `5` открытых поз и баланс `$1,009.88` восстановлены чисто, `MaxDD` пересчитан по `1,904` слепкам (`6.29% / $70.60`), бот на наблюдении в бумажном режиме перед решением по боевому запуску.
 
+---
+
+### ADR-028: Полный аудит классического Маркова (`ADR-018..027`), equal-sizing вердикт 5 паспортов, архивация `v3_*` и возврат `Alpha14` + `V2_TRAIL10` (2026-12-12)
+* **Статус:** Принято и внедрено (`MarioBot/CFG/strategies/` сокращён с `5` до `2` паспортов; `MarioBot/CFG/app.json` и `MarioPaper/CFG/app.json` переключены на `Alpha14` + `risk_parity_atr 2.0%`; полный отчёт [`five_passports_equal_sizing_verdict.md`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBacktest/REPORTS/five_passports_equal_sizing_verdict.md) / [`five_passports_equal_sizing_verdict.json`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBacktest/REPORTS/five_passports_equal_sizing_verdict.json)).
+* **Пост-мортем провала селекции `ADR-026 / ADR-027` (`v3_ratchet5_1h`):**
+  1. **Методологическая ошибка `ADR-026`:** в отборе [`trailing_refinement_v3.json`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBacktest/REPORTS/trailing_refinement_v3.json) матрица `risk_parity_atr` (`RP $25 fix`, `RP 2.0% eq`, `RP 2.5% eq`) прогонялась **только** по кандидатам `v3`, а `Alpha14` (`top14_r15.json`) и `V2_PROFIT_TRAIL10` (`v2_profit_trail10.json`) на этих же сайзингах не проверялись.
+  2. **Переобучение на `11d (26.11–07.12)` + удушение многомесячных трендов:** скоринговая формула `ADR-026` перевесила `11d` (`+$116.16` vs `+$83.39` на `REINV12`) и высокий `WR%` (`61–93%`), хотя храповик `+5% -> 2.5*eATR` + `reentry_mode="on_flip_only"` вдвое увеличивал число сделок (`2,011` vs `1,020`) и резал многонедельные тренды. В результате на чистом `IS 3Y` (`2021-11-01..2024-10-31`, `RP 2.0% eq`) `v3_ratchet5_1h` дал всего **`$1,460.31 (+46.0% за 3 года, PF 1.07, Calmar 0.35)`** против **`$4,353.52 (+335.4%, PF 1.50, Calmar 1.43)`** у `Alpha14`.
+  3. **Разбор «куда пропали `$15.7k`»:** `$15,744.21` у `Alpha14` в `ADR-018` был получен до `ADR-019` на старой формуле `risk_per_trade_ratio=1.5% / 2x leverage` (`..2026-11-18`). После унификации сайзинга в `ADR-019` (`reinvest 12%`) и исправления 220д прогрева `extra_cache_dirs` (`ADR-026`) в одинаковых условиях (`2021-11-01..2026-12-07`, реальный 8h Funding `DATA/cache_funding`) `Alpha14` и `V2_TRAIL10` обыгрывают **все** `v3_*` на **2.1×–2.6× по 5Y-капиталу**.
+* **Сводный head-to-head турнир всех 5 паспортов на едином сайзинге (`$1,000`, `2021-11-01..2026-12-07`):**
+  * **На `RP $25 fix` (`port_risk=0.18` / нативный `0.10` для `Alpha14`/`V2`):**
+    * `Alpha14` (`PR=0.10`): **`$7,812.80 (+681.3%) | DD 40.96% | Min $823.0 | Calmar 1.21 | PF 1.96 | tr 945`** (при `PR=0.18`: `$7,924.17`, `DD 52.67%`).
+    * `V2_TRAIL10` (`PR=0.10`): **`$6,670.94 (+567.1%) | DD 40.72% | Min $859.5 | Calmar 1.11 | PF 1.65 | tr 1,131`** (при `PR=0.18`: `$7,160.37`, `DD 51.14%`).
+    * `V3_HRON_MA` (`PR=0.18`): `$5,283.26 | DD 40.90% | Calmar 0.94 | PF 1.36 | tr 1,619`.
+    * `V3_RATCHET5` (`PR=0.18`, прежний актив): `$4,828.81 | DD 44.78% | Min $722.9 | Calmar 0.81 | PF 1.34 | tr 2,011`.
+    * `V3_RATCHET3` (`PR=0.18`): `$3,525.15 | DD 44.26% | Calmar 0.63 | PF 1.25 | tr 2,332`.
+  * **На `RP 2.0% eq` (реинвест риска `min=$100, max=$700`):**
+    * `Alpha14` (`PR=0.10`): **`$12,830.90 (+1,183.1%) | DD 40.55% | Min $801.1 | Calmar 1.60 | PF 1.83`** (`IS 3Y $3,909.10 | OOS 2Y $5,526.23 | 6M $1,877.13 (+87.7%, PF 4.32) | 11d $1,140.02`).
+    * `V2_TRAIL10` (`PR=0.10`): **`$12,863.60 (+1,186.4%) | DD 40.43% | Min $796.8 | Calmar 1.61 | PF 1.70`** (`IS 3Y $3,505.61 | OOS 2Y $5,910.31 (Cal 3.62) | 6M $1,793.74`; при `PR=0.18`: `$13,637.48`, при `RP 2.5%`: `$14,150.28`).
+    * `V3_HRON_MA` (`PR=0.18`): `$7,847.61 | DD 52.16% | Calmar 0.95 | PF 1.32`.
+    * `V3_RATCHET5` (`PR=0.18`): `$6,168.42 | DD 42.41% | Calmar 1.01 | PF 1.31` (`IS 3Y $1,460.31 / +46.0% / PF 1.07`).
+    * `V3_RATCHET3` (`PR=0.18`): `$3,907.96 | DD 48.74% | Calmar 0.63 | PF 1.29`.
+  * **На `REINV 12%` (нативные риск-капы):**
+    * `Alpha14` (`PR=0.10`): **`$13,375.51 (+1,237.5%) | DD 41.34% | Min $846.2 | Calmar 1.60 | PF 1.85`**.
+    * `V2_TRAIL10` (`PR=0.10`): **`$12,664.01 (+1,166.4%) | DD 44.90% | Min $837.8 | Calmar 1.44 | PF 1.69`**.
+    * `V3_RATCHET5` (`PR=0.18`): `$5,117.08 (+411.7%) | DD 27.17% | Calmar 1.39 | PF 1.45`.
+* **Финальный вердикт (оставлено строго 2 стратегии из 5):**
+  1. **Активный №1 (`MarioBot` + `MarioPaper`):** [`markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/CFG/strategies/markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json) (`Alpha14`, нативный `port_risk=0.10` — поднятие до `0.18` раздувает DD `40.9% -> 52.7%` при почти нулевой прибавке прибыли) + сайзинг `risk_parity_atr` с **`risk_per_trade_equity_ratio = 0.02`** (`$12,830.90`, лучший `PF 1.83–1.96`, сильнейший в криптозиме `IS 3Y`, 0 лишних крутилок трейлинга).
+  2. **Резервный №2 (OOS-лидер парабол):** [`markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/CFG/strategies/markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_v2_profit_trail10.json) (`V2_TRAIL10`: `+10×ATR -> trail 3.5×ATR 4h_close`, лидер на `OOS 2Y` `$5,910 / DD 36.75% / Cal 3.62` и при `RP 2.5%` `$14,150`).
+  3. **В архиве [`MarioBot/CFG/artifacts/`](file:///c:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/CFG/artifacts):** `v3_ratchet5_1h.json`, `v3_hron_ma_1h.json`, `v3_ratchet3_1h.json` (движок `ProfitTrailingEngine` в коде сохранён, но деградирующие 1H-конфиги выведены из боевого каталога).
+
+
 
 
 
