@@ -1,0 +1,2434 @@
+{
+  "stages": {
+    "t2": {
+      "rows": [
+        {
+          "id": "T2_18__Alpha14__RP2.0_PR10_ss5",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1039.41,
+            "net_pnl": 39.41,
+            "roi_pct": 3.94,
+            "peak_eq": 1086.7,
+            "min_eq": 704.41,
+            "cagr_pct": 3.9,
+            "max_dd_pct": 29.89,
+            "calmar": 0.13,
+            "trades": 90,
+            "wr_pct": 40.0,
+            "pf": 1.08,
+            "avg_hold_d": 8.02,
+            "avg_mfe_pct": 10.88,
+            "ratchets": 0,
+            "funding": -4.27,
+            "exit_reasons": {
+              "STOP_LOSS": 10,
+              "SIDEWAYS_EXIT": 74,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T2_18__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1108.56,
+            "net_pnl": 108.56,
+            "roi_pct": 10.86,
+            "peak_eq": 1696.88,
+            "min_eq": 426.75,
+            "cagr_pct": 2.0,
+            "max_dd_pct": 66.11,
+            "calmar": 0.03,
+            "trades": 894,
+            "wr_pct": 37.9,
+            "pf": 1.05,
+            "avg_hold_d": 7.46,
+            "avg_mfe_pct": 13.33,
+            "ratchets": 0,
+            "funding": -161.83,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 803,
+              "STOP_LOSS": 83,
+              "OPPOSITE_SIGNAL": 4,
+              "END_OF_SIM": 4
+            }
+          },
+          "is_3y": {
+            "label": "T2_18__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 952.91,
+            "net_pnl": -47.09,
+            "roi_pct": -4.71,
+            "peak_eq": 1696.88,
+            "min_eq": 426.75,
+            "cagr_pct": -1.6,
+            "max_dd_pct": 66.11,
+            "calmar": -0.02,
+            "trades": 535,
+            "wr_pct": 36.1,
+            "pf": 1.02,
+            "avg_hold_d": 7.0,
+            "avg_mfe_pct": 13.41,
+            "ratchets": 0,
+            "funding": -122.82,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 483,
+              "STOP_LOSS": 46,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "T2_18__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1485.78,
+            "net_pnl": 485.78,
+            "roi_pct": 48.58,
+            "peak_eq": 1563.91,
+            "min_eq": 896.22,
+            "cagr_pct": 20.7,
+            "max_dd_pct": 40.23,
+            "calmar": 0.52,
+            "trades": 378,
+            "wr_pct": 41.8,
+            "pf": 1.18,
+            "avg_hold_d": 8.05,
+            "avg_mfe_pct": 13.62,
+            "ratchets": 0,
+            "funding": -45.83,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 333,
+              "STOP_LOSS": 39,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          }
+        },
+        {
+          "id": "T2_18__Alpha14__RP1.5_PR10_m60",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__Alpha14__RP1.5_PR10_m60",
+            "end_eq": 1657.36,
+            "net_pnl": 657.36,
+            "roi_pct": 65.74,
+            "peak_eq": 1726.07,
+            "min_eq": 812.39,
+            "cagr_pct": 65.7,
+            "max_dd_pct": 19.15,
+            "calmar": 3.43,
+            "trades": 98,
+            "wr_pct": 39.8,
+            "pf": 2.46,
+            "avg_hold_d": 9.18,
+            "avg_mfe_pct": 14.39,
+            "ratchets": 0,
+            "funding": -10.36,
+            "exit_reasons": {
+              "STOP_LOSS": 7,
+              "SIDEWAYS_EXIT": 84,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "T2_18__Alpha14__RP1.5_PR10_m60",
+            "end_eq": 1756.62,
+            "net_pnl": 756.62,
+            "roi_pct": 75.66,
+            "peak_eq": 1834.45,
+            "min_eq": 506.71,
+            "cagr_pct": 11.7,
+            "max_dd_pct": 56.28,
+            "calmar": 0.21,
+            "trades": 1053,
+            "wr_pct": 38.4,
+            "pf": 1.17,
+            "avg_hold_d": 7.46,
+            "avg_mfe_pct": 13.34,
+            "ratchets": 0,
+            "funding": -144.84,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 944,
+              "STOP_LOSS": 99,
+              "OPPOSITE_SIGNAL": 4,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": {
+            "label": "T2_18__Alpha14__RP1.5_PR10_m60",
+            "end_eq": 989.26,
+            "net_pnl": -10.74,
+            "roi_pct": -1.07,
+            "peak_eq": 1751.03,
+            "min_eq": 506.71,
+            "cagr_pct": -0.4,
+            "max_dd_pct": 56.28,
+            "calmar": -0.01,
+            "trades": 627,
+            "wr_pct": 36.4,
+            "pf": 1.03,
+            "avg_hold_d": 6.88,
+            "avg_mfe_pct": 13.05,
+            "ratchets": 0,
+            "funding": -111.31,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 562,
+              "STOP_LOSS": 58,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "T2_18__Alpha14__RP1.5_PR10_m60",
+            "end_eq": 2562.93,
+            "net_pnl": 1562.93,
+            "roi_pct": 156.29,
+            "peak_eq": 2697.58,
+            "min_eq": 911.34,
+            "cagr_pct": 56.5,
+            "max_dd_pct": 35.71,
+            "calmar": 1.58,
+            "trades": 431,
+            "wr_pct": 42.0,
+            "pf": 1.56,
+            "avg_hold_d": 8.32,
+            "avg_mfe_pct": 14.66,
+            "ratchets": 0,
+            "funding": -43.62,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 385,
+              "STOP_LOSS": 39,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 5
+            }
+          }
+        },
+        {
+          "id": "T2_18__Alpha14__RP1.2_PR10_m60",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__Alpha14__RP1.2_PR10_m60",
+            "end_eq": 1470.51,
+            "net_pnl": 470.51,
+            "roi_pct": 47.05,
+            "peak_eq": 1524.51,
+            "min_eq": 834.6,
+            "cagr_pct": 47.1,
+            "max_dd_pct": 17.05,
+            "calmar": 2.76,
+            "trades": 113,
+            "wr_pct": 38.9,
+            "pf": 2.11,
+            "avg_hold_d": 8.41,
+            "avg_mfe_pct": 12.88,
+            "ratchets": 0,
+            "funding": -6.59,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 96,
+              "STOP_LOSS": 10,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "T2_18__Alpha14__RP1.2_PR10_m60",
+            "end_eq": 1984.31,
+            "net_pnl": 984.31,
+            "roi_pct": 98.43,
+            "peak_eq": 2055.03,
+            "min_eq": 610.79,
+            "cagr_pct": 14.4,
+            "max_dd_pct": 47.07,
+            "calmar": 0.31,
+            "trades": 1094,
+            "wr_pct": 38.4,
+            "pf": 1.23,
+            "avg_hold_d": 7.41,
+            "avg_mfe_pct": 13.49,
+            "ratchets": 0,
+            "funding": -134.54,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 987,
+              "STOP_LOSS": 97,
+              "OPPOSITE_SIGNAL": 4,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": null,
+          "oos_2y": null
+        },
+        {
+          "id": "T2_18__Alpha14__RP2.0_PR15_ss6",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__Alpha14__RP2.0_PR15_ss6",
+            "end_eq": 1796.71,
+            "net_pnl": 796.71,
+            "roi_pct": 79.67,
+            "peak_eq": 1928.98,
+            "min_eq": 724.26,
+            "cagr_pct": 79.7,
+            "max_dd_pct": 28.49,
+            "calmar": 2.8,
+            "trades": 112,
+            "wr_pct": 38.4,
+            "pf": 2.16,
+            "avg_hold_d": 8.81,
+            "avg_mfe_pct": 13.09,
+            "ratchets": 0,
+            "funding": -12.77,
+            "exit_reasons": {
+              "STOP_LOSS": 10,
+              "SIDEWAYS_EXIT": 95,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "T2_18__Alpha14__RP2.0_PR15_ss6",
+            "end_eq": 1925.57,
+            "net_pnl": 925.57,
+            "roi_pct": 92.56,
+            "peak_eq": 2044.37,
+            "min_eq": 400.44,
+            "cagr_pct": 13.7,
+            "max_dd_pct": 68.46,
+            "calmar": 0.2,
+            "trades": 1134,
+            "wr_pct": 38.3,
+            "pf": 1.15,
+            "avg_hold_d": 7.5,
+            "avg_mfe_pct": 13.51,
+            "ratchets": 0,
+            "funding": -222.11,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1018,
+              "STOP_LOSS": 106,
+              "OPPOSITE_SIGNAL": 4,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": {
+            "label": "T2_18__Alpha14__RP2.0_PR15_ss6",
+            "end_eq": 865.4,
+            "net_pnl": -134.6,
+            "roi_pct": -13.46,
+            "peak_eq": 1995.76,
+            "min_eq": 400.44,
+            "cagr_pct": -4.7,
+            "max_dd_pct": 68.46,
+            "calmar": -0.07,
+            "trades": 664,
+            "wr_pct": 36.6,
+            "pf": 1.01,
+            "avg_hold_d": 6.99,
+            "avg_mfe_pct": 13.26,
+            "ratchets": 0,
+            "funding": -163.47,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 595,
+              "STOP_LOSS": 62,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "T2_18__Alpha14__RP2.0_PR15_ss6",
+            "end_eq": 2908.06,
+            "net_pnl": 1908.06,
+            "roi_pct": 190.81,
+            "peak_eq": 3099.23,
+            "min_eq": 855.68,
+            "cagr_pct": 66.2,
+            "max_dd_pct": 44.36,
+            "calmar": 1.49,
+            "trades": 492,
+            "wr_pct": 41.1,
+            "pf": 1.45,
+            "avg_hold_d": 8.16,
+            "avg_mfe_pct": 13.9,
+            "ratchets": 0,
+            "funding": -72.33,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 439,
+              "STOP_LOSS": 44,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 7
+            }
+          }
+        },
+        {
+          "id": "T2_18__V2_TRAIL10__RP2.0_PR10",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 1643.0,
+            "net_pnl": 643.0,
+            "roi_pct": 64.3,
+            "peak_eq": 1781.14,
+            "min_eq": 716.33,
+            "cagr_pct": 64.3,
+            "max_dd_pct": 28.7,
+            "calmar": 2.24,
+            "trades": 100,
+            "wr_pct": 41.0,
+            "pf": 1.98,
+            "avg_hold_d": 7.43,
+            "avg_mfe_pct": 15.06,
+            "ratchets": 13,
+            "funding": -7.36,
+            "exit_reasons": {
+              "STOP_LOSS": 11,
+              "SIDEWAYS_EXIT": 72,
+              "PROFIT_TRAIL": 13,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T2_18__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 2267.69,
+            "net_pnl": 1267.69,
+            "roi_pct": 126.77,
+            "peak_eq": 2458.59,
+            "min_eq": 422.79,
+            "cagr_pct": 17.4,
+            "max_dd_pct": 67.23,
+            "calmar": 0.26,
+            "trades": 1042,
+            "wr_pct": 38.5,
+            "pf": 1.19,
+            "avg_hold_d": 6.36,
+            "avg_mfe_pct": 13.22,
+            "ratchets": 121,
+            "funding": -165.97,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 817,
+              "STOP_LOSS": 97,
+              "PROFIT_TRAIL": 121,
+              "OPPOSITE_SIGNAL": 3,
+              "END_OF_SIM": 4
+            }
+          },
+          "is_3y": {
+            "label": "T2_18__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 923.8,
+            "net_pnl": -76.2,
+            "roi_pct": -7.62,
+            "peak_eq": 1881.17,
+            "min_eq": 422.79,
+            "cagr_pct": -2.6,
+            "max_dd_pct": 67.23,
+            "calmar": -0.04,
+            "trades": 609,
+            "wr_pct": 36.8,
+            "pf": 1.01,
+            "avg_hold_d": 5.98,
+            "avg_mfe_pct": 12.81,
+            "ratchets": 62,
+            "funding": -118.95,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 486,
+              "STOP_LOSS": 55,
+              "PROFIT_TRAIL": 62,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "T2_18__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 2802.67,
+            "net_pnl": 1802.67,
+            "roi_pct": 180.27,
+            "peak_eq": 3037.85,
+            "min_eq": 896.22,
+            "cagr_pct": 63.3,
+            "max_dd_pct": 34.94,
+            "calmar": 1.81,
+            "trades": 441,
+            "wr_pct": 39.7,
+            "pf": 1.46,
+            "avg_hold_d": 6.85,
+            "avg_mfe_pct": 13.8,
+            "ratchets": 61,
+            "funding": -57.02,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 333,
+              "STOP_LOSS": 42,
+              "PROFIT_TRAIL": 60,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          }
+        },
+        {
+          "id": "T2_18__Alpha14__REINV12_PR10",
+          "syms_n": 18,
+          "6m": {
+            "label": "T2_18__Alpha14__REINV12_PR10",
+            "end_eq": 1416.54,
+            "net_pnl": 416.54,
+            "roi_pct": 41.65,
+            "peak_eq": 1466.71,
+            "min_eq": 832.25,
+            "cagr_pct": 41.7,
+            "max_dd_pct": 17.25,
+            "calmar": 2.41,
+            "trades": 115,
+            "wr_pct": 37.4,
+            "pf": 2.0,
+            "avg_hold_d": 8.34,
+            "avg_mfe_pct": 12.67,
+            "ratchets": 0,
+            "funding": -6.16,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 97,
+              "STOP_LOSS": 11,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "T2_18__Alpha14__REINV12_PR10",
+            "end_eq": 2088.79,
+            "net_pnl": 1088.79,
+            "roi_pct": 108.88,
+            "peak_eq": 2163.37,
+            "min_eq": 624.7,
+            "cagr_pct": 15.5,
+            "max_dd_pct": 46.03,
+            "calmar": 0.34,
+            "trades": 1102,
+            "wr_pct": 38.2,
+            "pf": 1.25,
+            "avg_hold_d": 7.4,
+            "avg_mfe_pct": 13.49,
+            "ratchets": 0,
+            "funding": -132.98,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 995,
+              "STOP_LOSS": 97,
+              "OPPOSITE_SIGNAL": 4,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": null,
+          "oos_2y": null
+        },
+        {
+          "id": "T2_15F__Alpha14__RP2.0_PR10_ss5",
+          "syms_n": 15,
+          "6m": {
+            "label": "T2_15F__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1853.3,
+            "net_pnl": 853.3,
+            "roi_pct": 85.33,
+            "peak_eq": 1964.75,
+            "min_eq": 772.03,
+            "cagr_pct": 85.3,
+            "max_dd_pct": 23.16,
+            "calmar": 3.68,
+            "trades": 88,
+            "wr_pct": 43.2,
+            "pf": 2.53,
+            "avg_hold_d": 8.39,
+            "avg_mfe_pct": 14.44,
+            "ratchets": 0,
+            "funding": -14.68,
+            "exit_reasons": {
+              "STOP_LOSS": 7,
+              "SIDEWAYS_EXIT": 76,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T2_15F__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 3975.41,
+            "net_pnl": 2975.41,
+            "roi_pct": 297.54,
+            "peak_eq": 4124.29,
+            "min_eq": 561.41,
+            "cagr_pct": 31.0,
+            "max_dd_pct": 54.37,
+            "calmar": 0.57,
+            "trades": 883,
+            "wr_pct": 39.6,
+            "pf": 1.34,
+            "avg_hold_d": 7.52,
+            "avg_mfe_pct": 14.09,
+            "ratchets": 0,
+            "funding": -287.61,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 795,
+              "STOP_LOSS": 82,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 4
+            }
+          },
+          "is_3y": {
+            "label": "T2_15F__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1527.74,
+            "net_pnl": 527.74,
+            "roi_pct": 52.77,
+            "peak_eq": 2815.48,
+            "min_eq": 561.41,
+            "cagr_pct": 15.2,
+            "max_dd_pct": 54.37,
+            "calmar": 0.28,
+            "trades": 514,
+            "wr_pct": 37.7,
+            "pf": 1.18,
+            "avg_hold_d": 7.03,
+            "avg_mfe_pct": 13.84,
+            "ratchets": 0,
+            "funding": -185.48,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 462,
+              "STOP_LOSS": 48,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "T2_15F__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 2457.36,
+            "net_pnl": 1457.36,
+            "roi_pct": 145.74,
+            "peak_eq": 2596.7,
+            "min_eq": 874.9,
+            "cagr_pct": 53.4,
+            "max_dd_pct": 46.54,
+            "calmar": 1.15,
+            "trades": 368,
+            "wr_pct": 41.0,
+            "pf": 1.45,
+            "avg_hold_d": 8.04,
+            "avg_mfe_pct": 14.06,
+            "ratchets": 0,
+            "funding": -62.58,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 328,
+              "STOP_LOSS": 35,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          }
+        },
+        {
+          "id": "T2_CL9__Alpha14__RP2.0_PR10_ss5",
+          "syms_n": 9,
+          "6m": {
+            "label": "T2_CL9__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 2211.22,
+            "net_pnl": 1211.22,
+            "roi_pct": 121.12,
+            "peak_eq": 2348.26,
+            "min_eq": 923.14,
+            "cagr_pct": 121.1,
+            "max_dd_pct": 18.31,
+            "calmar": 6.62,
+            "trades": 68,
+            "wr_pct": 45.6,
+            "pf": 5.05,
+            "avg_hold_d": 8.91,
+            "avg_mfe_pct": 13.89,
+            "ratchets": 0,
+            "funding": -9.31,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 60,
+              "STOP_LOSS": 3,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T2_CL9__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 1188.5,
+            "net_pnl": 188.5,
+            "roi_pct": 18.85,
+            "peak_eq": 1262.15,
+            "min_eq": 456.73,
+            "cagr_pct": 3.4,
+            "max_dd_pct": 63.73,
+            "calmar": 0.05,
+            "trades": 777,
+            "wr_pct": 39.1,
+            "pf": 1.07,
+            "avg_hold_d": 7.23,
+            "avg_mfe_pct": 11.65,
+            "ratchets": 0,
+            "funding": -103.72,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 706,
+              "STOP_LOSS": 64,
+              "OPPOSITE_SIGNAL": 3,
+              "END_OF_SIM": 4
+            }
+          },
+          "is_3y": {
+            "label": "T2_CL9__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 568.45,
+            "net_pnl": -431.55,
+            "roi_pct": -43.15,
+            "peak_eq": 1259.37,
+            "min_eq": 463.02,
+            "cagr_pct": -17.1,
+            "max_dd_pct": 63.23,
+            "calmar": -0.27,
+            "trades": 489,
+            "wr_pct": 38.5,
+            "pf": 0.88,
+            "avg_hold_d": 6.85,
+            "avg_mfe_pct": 10.98,
+            "ratchets": 0,
+            "funding": -75.67,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 441,
+              "STOP_LOSS": 43,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 3
+            }
+          },
+          "oos_2y": {
+            "label": "T2_CL9__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 2314.45,
+            "net_pnl": 1314.45,
+            "roi_pct": 131.44,
+            "peak_eq": 2457.66,
+            "min_eq": 828.27,
+            "cagr_pct": 49.1,
+            "max_dd_pct": 48.6,
+            "calmar": 1.01,
+            "trades": 315,
+            "wr_pct": 41.9,
+            "pf": 1.61,
+            "avg_hold_d": 7.85,
+            "avg_mfe_pct": 12.87,
+            "ratchets": 0,
+            "funding": -54.05,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 289,
+              "STOP_LOSS": 21,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          }
+        }
+      ],
+      "breakdowns": {
+        "T2_18__Alpha14__RP2.0_PR10_ss5__6m": [
+          {
+            "symbol": "ALGOUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 84.91,
+            "pf": 99.0
+          },
+          {
+            "symbol": "ARBUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 66.7,
+            "net_pnl_usd": 52.87,
+            "pf": 4.66
+          },
+          {
+            "symbol": "ICPUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 47.97,
+            "pf": 99.0
+          },
+          {
+            "symbol": "AAVEUSDT",
+            "tier": "T2",
+            "trades": 6,
+            "wr_pct": 33.3,
+            "net_pnl_usd": 44.25,
+            "pf": 2.25
+          },
+          {
+            "symbol": "WLDUSDT",
+            "tier": "T2",
+            "trades": 5,
+            "wr_pct": 40.0,
+            "net_pnl_usd": 44.18,
+            "pf": 3.32
+          },
+          {
+            "symbol": "INJUSDT",
+            "tier": "T2",
+            "trades": 5,
+            "wr_pct": 40.0,
+            "net_pnl_usd": 25.11,
+            "pf": 3.95
+          },
+          {
+            "symbol": "DOTUSDT",
+            "tier": "T2",
+            "trades": 4,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 19.56,
+            "pf": 3.59
+          },
+          {
+            "symbol": "ENAUSDT",
+            "tier": "T2",
+            "trades": 6,
+            "wr_pct": 16.7,
+            "net_pnl_usd": 17.16,
+            "pf": 1.34
+          },
+          {
+            "symbol": "NEARUSDT",
+            "tier": "T2",
+            "trades": 7,
+            "wr_pct": 28.6,
+            "net_pnl_usd": 14.86,
+            "pf": 1.35
+          },
+          {
+            "symbol": "ATOMUSDT",
+            "tier": "T2",
+            "trades": 7,
+            "wr_pct": 42.9,
+            "net_pnl_usd": 4.33,
+            "pf": 1.21
+          },
+          {
+            "symbol": "ETCUSDT",
+            "tier": "T2",
+            "trades": 1,
+            "wr_pct": 0.0,
+            "net_pnl_usd": -1.92,
+            "pf": 0.0
+          },
+          {
+            "symbol": "FILUSDT",
+            "tier": "T2",
+            "trades": 1,
+            "wr_pct": 0.0,
+            "net_pnl_usd": -2.7,
+            "pf": 0.0
+          },
+          {
+            "symbol": "LTCUSDT",
+            "tier": "T2",
+            "trades": 9,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -26.07,
+            "pf": 0.45
+          },
+          {
+            "symbol": "TAOUSDT",
+            "tier": "T2",
+            "trades": 4,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -28.19,
+            "pf": 0.22
+          },
+          {
+            "symbol": "JUPUSDT",
+            "tier": "T2",
+            "trades": 4,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -37.18,
+            "pf": 0.12
+          },
+          {
+            "symbol": "QNTUSDT",
+            "tier": "T2",
+            "trades": 7,
+            "wr_pct": 14.3,
+            "net_pnl_usd": -59.41,
+            "pf": 0.02
+          },
+          {
+            "symbol": "ONDOUSDT",
+            "tier": "T2",
+            "trades": 7,
+            "wr_pct": 57.1,
+            "net_pnl_usd": -63.24,
+            "pf": 0.08
+          },
+          {
+            "symbol": "1000PEPEUSDT",
+            "tier": "T2",
+            "trades": 9,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -97.08,
+            "pf": 0.07
+          }
+        ],
+        "T2_18__Alpha14__RP2.0_PR10_ss5__5y": [
+          {
+            "symbol": "1000PEPEUSDT",
+            "tier": "T2",
+            "trades": 48,
+            "wr_pct": 41.7,
+            "net_pnl_usd": 402.44,
+            "pf": 2.09
+          },
+          {
+            "symbol": "WLDUSDT",
+            "tier": "T2",
+            "trades": 32,
+            "wr_pct": 43.8,
+            "net_pnl_usd": 241.26,
+            "pf": 1.98
+          },
+          {
+            "symbol": "NEARUSDT",
+            "tier": "T2",
+            "trades": 84,
+            "wr_pct": 46.4,
+            "net_pnl_usd": 228.15,
+            "pf": 1.46
+          },
+          {
+            "symbol": "ARBUSDT",
+            "tier": "T2",
+            "trades": 25,
+            "wr_pct": 32.0,
+            "net_pnl_usd": 155.36,
+            "pf": 2.01
+          },
+          {
+            "symbol": "INJUSDT",
+            "tier": "T2",
+            "trades": 43,
+            "wr_pct": 37.2,
+            "net_pnl_usd": 97.57,
+            "pf": 1.49
+          },
+          {
+            "symbol": "ETCUSDT",
+            "tier": "T2",
+            "trades": 42,
+            "wr_pct": 47.6,
+            "net_pnl_usd": 25.43,
+            "pf": 1.11
+          },
+          {
+            "symbol": "ENAUSDT",
+            "tier": "T2",
+            "trades": 34,
+            "wr_pct": 26.5,
+            "net_pnl_usd": 20.04,
+            "pf": 1.07
+          },
+          {
+            "symbol": "ONDOUSDT",
+            "tier": "T2",
+            "trades": 31,
+            "wr_pct": 51.6,
+            "net_pnl_usd": 11.8,
+            "pf": 1.07
+          },
+          {
+            "symbol": "TAOUSDT",
+            "tier": "T2",
+            "trades": 33,
+            "wr_pct": 36.4,
+            "net_pnl_usd": 2.25,
+            "pf": 1.01
+          },
+          {
+            "symbol": "FILUSDT",
+            "tier": "T2",
+            "trades": 40,
+            "wr_pct": 30.0,
+            "net_pnl_usd": 1.3,
+            "pf": 1.01
+          },
+          {
+            "symbol": "ATOMUSDT",
+            "tier": "T2",
+            "trades": 65,
+            "wr_pct": 41.5,
+            "net_pnl_usd": -11.81,
+            "pf": 0.97
+          },
+          {
+            "symbol": "ICPUSDT",
+            "tier": "T2",
+            "trades": 54,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -45.13,
+            "pf": 0.89
+          },
+          {
+            "symbol": "JUPUSDT",
+            "tier": "T2",
+            "trades": 27,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -109.55,
+            "pf": 0.56
+          },
+          {
+            "symbol": "QNTUSDT",
+            "tier": "T2",
+            "trades": 50,
+            "wr_pct": 38.0,
+            "net_pnl_usd": -124.02,
+            "pf": 0.55
+          },
+          {
+            "symbol": "AAVEUSDT",
+            "tier": "T2",
+            "trades": 74,
+            "wr_pct": 33.8,
+            "net_pnl_usd": -148.19,
+            "pf": 0.71
+          },
+          {
+            "symbol": "ALGOUSDT",
+            "tier": "T2",
+            "trades": 69,
+            "wr_pct": 34.8,
+            "net_pnl_usd": -148.33,
+            "pf": 0.65
+          },
+          {
+            "symbol": "DOTUSDT",
+            "tier": "T2",
+            "trades": 53,
+            "wr_pct": 34.0,
+            "net_pnl_usd": -172.59,
+            "pf": 0.5
+          },
+          {
+            "symbol": "LTCUSDT",
+            "tier": "T2",
+            "trades": 90,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -317.34,
+            "pf": 0.56
+          }
+        ]
+      }
+    },
+    "t1t2": {
+      "rows": [
+        {
+          "id": "T1T2_32__Alpha14__RP2.0_PR10_ss5",
+          "syms_n": 32,
+          "6m": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 2295.79,
+            "net_pnl": 1295.79,
+            "roi_pct": 129.58,
+            "peak_eq": 2460.44,
+            "min_eq": 870.66,
+            "cagr_pct": 129.6,
+            "max_dd_pct": 29.41,
+            "calmar": 4.41,
+            "trades": 95,
+            "wr_pct": 53.7,
+            "pf": 3.52,
+            "avg_hold_d": 9.18,
+            "avg_mfe_pct": 15.8,
+            "ratchets": 0,
+            "funding": 13.79,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 82,
+              "STOP_LOSS": 8,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 9133.64,
+            "net_pnl": 8133.64,
+            "roi_pct": 813.36,
+            "peak_eq": 9402.58,
+            "min_eq": 824.38,
+            "cagr_pct": 54.2,
+            "max_dd_pct": 38.69,
+            "calmar": 1.4,
+            "trades": 1144,
+            "wr_pct": 41.4,
+            "pf": 1.5,
+            "avg_hold_d": 7.95,
+            "avg_mfe_pct": 12.89,
+            "ratchets": 0,
+            "funding": -505.26,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1018,
+              "STOP_LOSS": 106,
+              "OPPOSITE_SIGNAL": 14,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 2525.72,
+            "net_pnl": 1525.72,
+            "roi_pct": 152.57,
+            "peak_eq": 3846.43,
+            "min_eq": 824.38,
+            "cagr_pct": 36.1,
+            "max_dd_pct": 37.45,
+            "calmar": 0.97,
+            "trades": 605,
+            "wr_pct": 39.8,
+            "pf": 1.29,
+            "avg_hold_d": 7.82,
+            "avg_mfe_pct": 12.71,
+            "ratchets": 0,
+            "funding": -273.95,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 537,
+              "STOP_LOSS": 57,
+              "OPPOSITE_SIGNAL": 7,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR10_ss5",
+            "end_eq": 3120.46,
+            "net_pnl": 2120.46,
+            "roi_pct": 212.05,
+            "peak_eq": 3321.92,
+            "min_eq": 900.6,
+            "cagr_pct": 71.9,
+            "max_dd_pct": 46.98,
+            "calmar": 1.53,
+            "trades": 388,
+            "wr_pct": 43.0,
+            "pf": 1.48,
+            "avg_hold_d": 8.66,
+            "avg_mfe_pct": 13.62,
+            "ratchets": 0,
+            "funding": -61.93,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 340,
+              "STOP_LOSS": 37,
+              "OPPOSITE_SIGNAL": 7,
+              "END_OF_SIM": 4
+            }
+          }
+        },
+        {
+          "id": "T1T2_32__Alpha14__RP2.0_PR15_ss7",
+          "syms_n": 32,
+          "6m": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR15_ss7",
+            "end_eq": 2816.8,
+            "net_pnl": 1816.8,
+            "roi_pct": 181.68,
+            "peak_eq": 3042.15,
+            "min_eq": 896.01,
+            "cagr_pct": 181.7,
+            "max_dd_pct": 30.97,
+            "calmar": 5.87,
+            "trades": 122,
+            "wr_pct": 52.5,
+            "pf": 3.79,
+            "avg_hold_d": 9.51,
+            "avg_mfe_pct": 15.39,
+            "ratchets": 0,
+            "funding": 1.76,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 105,
+              "STOP_LOSS": 8,
+              "OPPOSITE_SIGNAL": 2,
+              "END_OF_SIM": 7
+            }
+          },
+          "5y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR15_ss7",
+            "end_eq": 9181.66,
+            "net_pnl": 8181.66,
+            "roi_pct": 818.17,
+            "peak_eq": 9573.6,
+            "min_eq": 518.22,
+            "cagr_pct": 54.4,
+            "max_dd_pct": 65.22,
+            "calmar": 0.83,
+            "trades": 1519,
+            "wr_pct": 40.1,
+            "pf": 1.42,
+            "avg_hold_d": 7.87,
+            "avg_mfe_pct": 12.9,
+            "ratchets": 0,
+            "funding": -520.12,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1352,
+              "STOP_LOSS": 143,
+              "OPPOSITE_SIGNAL": 16,
+              "END_OF_SIM": 8
+            }
+          },
+          "is_3y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR15_ss7",
+            "end_eq": 1619.45,
+            "net_pnl": 619.45,
+            "roi_pct": 61.95,
+            "peak_eq": 3886.47,
+            "min_eq": 518.22,
+            "cagr_pct": 17.4,
+            "max_dd_pct": 65.22,
+            "calmar": 0.27,
+            "trades": 859,
+            "wr_pct": 37.5,
+            "pf": 1.11,
+            "avg_hold_d": 7.45,
+            "avg_mfe_pct": 12.23,
+            "ratchets": 0,
+            "funding": -291.02,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 758,
+              "STOP_LOSS": 88,
+              "OPPOSITE_SIGNAL": 8,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "T1T2_32__Alpha14__RP2.0_PR15_ss7",
+            "end_eq": 6260.7,
+            "net_pnl": 5260.7,
+            "roi_pct": 526.07,
+            "peak_eq": 6644.5,
+            "min_eq": 878.77,
+            "cagr_pct": 139.4,
+            "max_dd_pct": 48.91,
+            "calmar": 2.85,
+            "trades": 576,
+            "wr_pct": 43.8,
+            "pf": 1.63,
+            "avg_hold_d": 8.8,
+            "avg_mfe_pct": 14.33,
+            "ratchets": 0,
+            "funding": -157.5,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 504,
+              "STOP_LOSS": 55,
+              "OPPOSITE_SIGNAL": 9,
+              "END_OF_SIM": 8
+            }
+          }
+        },
+        {
+          "id": "T1T2_32__V2_TRAIL10__RP2.0_PR10",
+          "syms_n": 32,
+          "6m": {
+            "label": "T1T2_32__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 2829.98,
+            "net_pnl": 1829.98,
+            "roi_pct": 183.0,
+            "peak_eq": 3022.82,
+            "min_eq": 872.07,
+            "cagr_pct": 183.0,
+            "max_dd_pct": 19.2,
+            "calmar": 9.53,
+            "trades": 113,
+            "wr_pct": 53.1,
+            "pf": 3.69,
+            "avg_hold_d": 7.68,
+            "avg_mfe_pct": 15.45,
+            "ratchets": 22,
+            "funding": -3.86,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 79,
+              "STOP_LOSS": 9,
+              "PROFIT_TRAIL": 20,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "T1T2_32__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 5433.43,
+            "net_pnl": 4433.43,
+            "roi_pct": 443.34,
+            "peak_eq": 5762.36,
+            "min_eq": 769.2,
+            "cagr_pct": 39.3,
+            "max_dd_pct": 45.5,
+            "calmar": 0.86,
+            "trades": 1229,
+            "wr_pct": 42.8,
+            "pf": 1.32,
+            "avg_hold_d": 6.63,
+            "avg_mfe_pct": 11.92,
+            "ratchets": 164,
+            "funding": -282.62,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 922,
+              "STOP_LOSS": 123,
+              "PROFIT_TRAIL": 163,
+              "OPPOSITE_SIGNAL": 15,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": null,
+          "oos_2y": null
+        },
+        {
+          "id": "T1T2_32__Alpha14__REINV12_PR10",
+          "syms_n": 32,
+          "6m": {
+            "label": "T1T2_32__Alpha14__REINV12_PR10",
+            "end_eq": 1242.95,
+            "net_pnl": 242.95,
+            "roi_pct": 24.3,
+            "peak_eq": 1294.44,
+            "min_eq": 883.2,
+            "cagr_pct": 24.3,
+            "max_dd_pct": 15.29,
+            "calmar": 1.59,
+            "trades": 129,
+            "wr_pct": 47.3,
+            "pf": 1.61,
+            "avg_hold_d": 8.76,
+            "avg_mfe_pct": 11.27,
+            "ratchets": 0,
+            "funding": -5.54,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 112,
+              "STOP_LOSS": 10,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "T1T2_32__Alpha14__REINV12_PR10",
+            "end_eq": 6935.95,
+            "net_pnl": 5935.95,
+            "roi_pct": 593.6,
+            "peak_eq": 7189.54,
+            "min_eq": 825.19,
+            "cagr_pct": 46.1,
+            "max_dd_pct": 30.82,
+            "calmar": 1.5,
+            "trades": 1304,
+            "wr_pct": 39.9,
+            "pf": 1.49,
+            "avg_hold_d": 7.72,
+            "avg_mfe_pct": 12.54,
+            "ratchets": 0,
+            "funding": -304.12,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1158,
+              "STOP_LOSS": 124,
+              "OPPOSITE_SIGNAL": 16,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": null,
+          "oos_2y": null
+        },
+        {
+          "id": "T1T2_29F__Alpha14__RP2.0_PR10",
+          "syms_n": 29,
+          "6m": {
+            "label": "T1T2_29F__Alpha14__RP2.0_PR10",
+            "end_eq": 1749.24,
+            "net_pnl": 749.24,
+            "roi_pct": 74.92,
+            "peak_eq": 1849.16,
+            "min_eq": 923.15,
+            "cagr_pct": 74.9,
+            "max_dd_pct": 16.16,
+            "calmar": 4.64,
+            "trades": 87,
+            "wr_pct": 50.6,
+            "pf": 2.71,
+            "avg_hold_d": 9.63,
+            "avg_mfe_pct": 12.21,
+            "ratchets": 0,
+            "funding": -7.37,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 77,
+              "STOP_LOSS": 4,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 5
+            }
+          },
+          "5y": {
+            "label": "T1T2_29F__Alpha14__RP2.0_PR10",
+            "end_eq": 9318.27,
+            "net_pnl": 8318.27,
+            "roi_pct": 831.83,
+            "peak_eq": 9601.32,
+            "min_eq": 726.64,
+            "cagr_pct": 54.9,
+            "max_dd_pct": 45.42,
+            "calmar": 1.21,
+            "trades": 1141,
+            "wr_pct": 41.1,
+            "pf": 1.48,
+            "avg_hold_d": 7.82,
+            "avg_mfe_pct": 13.01,
+            "ratchets": 0,
+            "funding": -523.12,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1014,
+              "STOP_LOSS": 109,
+              "OPPOSITE_SIGNAL": 12,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": {
+            "label": "T1T2_29F__Alpha14__RP2.0_PR10",
+            "end_eq": 3709.81,
+            "net_pnl": 2709.81,
+            "roi_pct": 270.98,
+            "peak_eq": 4865.09,
+            "min_eq": 726.64,
+            "cagr_pct": 54.7,
+            "max_dd_pct": 45.42,
+            "calmar": 1.21,
+            "trades": 596,
+            "wr_pct": 40.3,
+            "pf": 1.47,
+            "avg_hold_d": 7.85,
+            "avg_mfe_pct": 13.51,
+            "ratchets": 0,
+            "funding": -307.92,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 523,
+              "STOP_LOSS": 63,
+              "OPPOSITE_SIGNAL": 5,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "T1T2_29F__Alpha14__RP2.0_PR10",
+            "end_eq": 2878.01,
+            "net_pnl": 1878.01,
+            "roi_pct": 187.8,
+            "peak_eq": 3065.76,
+            "min_eq": 898.42,
+            "cagr_pct": 65.4,
+            "max_dd_pct": 48.6,
+            "calmar": 1.35,
+            "trades": 376,
+            "wr_pct": 43.4,
+            "pf": 1.45,
+            "avg_hold_d": 8.84,
+            "avg_mfe_pct": 13.44,
+            "ratchets": 0,
+            "funding": -86.87,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 323,
+              "STOP_LOSS": 42,
+              "OPPOSITE_SIGNAL": 7,
+              "END_OF_SIM": 4
+            }
+          }
+        }
+      ],
+      "breakdowns": {
+        "T1T2_32__Alpha14__RP2.0_PR10_ss5__6m": [
+          {
+            "symbol": "QNTUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 33.3,
+            "net_pnl_usd": 478.89,
+            "pf": 72.26
+          },
+          {
+            "symbol": "SOLUSDT",
+            "tier": "T1",
+            "trades": 4,
+            "wr_pct": 75.0,
+            "net_pnl_usd": 266.76,
+            "pf": 12.83
+          },
+          {
+            "symbol": "DOGEUSDT",
+            "tier": "T1",
+            "trades": 4,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 210.66,
+            "pf": 99.0
+          },
+          {
+            "symbol": "ADAUSDT",
+            "tier": "T1",
+            "trades": 4,
+            "wr_pct": 75.0,
+            "net_pnl_usd": 138.57,
+            "pf": 21.71
+          },
+          {
+            "symbol": "NEARUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 121.58,
+            "pf": 99.0
+          },
+          {
+            "symbol": "ICPUSDT",
+            "tier": "T2",
+            "trades": 1,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 90.95,
+            "pf": 99.0
+          },
+          {
+            "symbol": "BNBUSDT",
+            "tier": "T1",
+            "trades": 3,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 58.36,
+            "pf": 99.0
+          },
+          {
+            "symbol": "ALGOUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 58.27,
+            "pf": 3.42
+          },
+          {
+            "symbol": "LTCUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 33.3,
+            "net_pnl_usd": 42.38,
+            "pf": 9.36
+          },
+          {
+            "symbol": "AVAXUSDT",
+            "tier": "T1",
+            "trades": 5,
+            "wr_pct": 80.0,
+            "net_pnl_usd": 40.08,
+            "pf": 14.27
+          },
+          {
+            "symbol": "HBARUSDT",
+            "tier": "T1",
+            "trades": 4,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 27.51,
+            "pf": 99.0
+          },
+          {
+            "symbol": "LINKUSDT",
+            "tier": "T1",
+            "trades": 1,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 26.63,
+            "pf": 99.0
+          },
+          {
+            "symbol": "UNIUSDT",
+            "tier": "T1",
+            "trades": 5,
+            "wr_pct": 60.0,
+            "net_pnl_usd": 21.53,
+            "pf": 1.63
+          },
+          {
+            "symbol": "ARBUSDT",
+            "tier": "T2",
+            "trades": 1,
+            "wr_pct": 100.0,
+            "net_pnl_usd": 19.11,
+            "pf": 99.0
+          },
+          {
+            "symbol": "1000SHIBUSDT",
+            "tier": "T1",
+            "trades": 6,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 16.68,
+            "pf": 1.92
+          },
+          {
+            "symbol": "AAVEUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 3.46,
+            "pf": 1.84
+          },
+          {
+            "symbol": "DOTUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 1.27,
+            "pf": 1.82
+          },
+          {
+            "symbol": "WLDUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -0.84,
+            "pf": 0.84
+          },
+          {
+            "symbol": "TAOUSDT",
+            "tier": "T2",
+            "trades": 1,
+            "wr_pct": 0.0,
+            "net_pnl_usd": -1.95,
+            "pf": 0.0
+          },
+          {
+            "symbol": "SUIUSDT",
+            "tier": "T1",
+            "trades": 2,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -5.59,
+            "pf": 0.27
+          },
+          {
+            "symbol": "ETHUSDT",
+            "tier": "T1",
+            "trades": 2,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -10.88,
+            "pf": 0.04
+          },
+          {
+            "symbol": "XRPUSDT",
+            "tier": "T1",
+            "trades": 3,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -11.03,
+            "pf": 0.2
+          },
+          {
+            "symbol": "ENAUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 0.0,
+            "net_pnl_usd": -16.38,
+            "pf": 0.0
+          },
+          {
+            "symbol": "XLMUSDT",
+            "tier": "T1",
+            "trades": 6,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -26.41,
+            "pf": 0.47
+          },
+          {
+            "symbol": "INJUSDT",
+            "tier": "T2",
+            "trades": 2,
+            "wr_pct": 0.0,
+            "net_pnl_usd": -27.45,
+            "pf": 0.0
+          },
+          {
+            "symbol": "BCHUSDT",
+            "tier": "T1",
+            "trades": 5,
+            "wr_pct": 20.0,
+            "net_pnl_usd": -36.86,
+            "pf": 0.27
+          },
+          {
+            "symbol": "1000PEPEUSDT",
+            "tier": "T2",
+            "trades": 4,
+            "wr_pct": 50.0,
+            "net_pnl_usd": -42.89,
+            "pf": 0.1
+          },
+          {
+            "symbol": "JUPUSDT",
+            "tier": "T2",
+            "trades": 5,
+            "wr_pct": 20.0,
+            "net_pnl_usd": -43.22,
+            "pf": 0.06
+          },
+          {
+            "symbol": "ATOMUSDT",
+            "tier": "T2",
+            "trades": 3,
+            "wr_pct": 33.3,
+            "net_pnl_usd": -43.36,
+            "pf": 0.04
+          },
+          {
+            "symbol": "ONDOUSDT",
+            "tier": "T2",
+            "trades": 4,
+            "wr_pct": 25.0,
+            "net_pnl_usd": -60.0,
+            "pf": 0.02
+          }
+        ],
+        "T1T2_32__Alpha14__RP2.0_PR10_ss5__5y": [
+          {
+            "symbol": "ADAUSDT",
+            "tier": "T1",
+            "trades": 61,
+            "wr_pct": 49.2,
+            "net_pnl_usd": 2351.02,
+            "pf": 4.32
+          },
+          {
+            "symbol": "DOGEUSDT",
+            "tier": "T1",
+            "trades": 55,
+            "wr_pct": 49.1,
+            "net_pnl_usd": 1329.32,
+            "pf": 2.85
+          },
+          {
+            "symbol": "SOLUSDT",
+            "tier": "T1",
+            "trades": 59,
+            "wr_pct": 50.8,
+            "net_pnl_usd": 1064.11,
+            "pf": 2.83
+          },
+          {
+            "symbol": "NEARUSDT",
+            "tier": "T2",
+            "trades": 50,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 1005.07,
+            "pf": 2.63
+          },
+          {
+            "symbol": "HBARUSDT",
+            "tier": "T1",
+            "trades": 48,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 779.49,
+            "pf": 2.64
+          },
+          {
+            "symbol": "WLDUSDT",
+            "tier": "T2",
+            "trades": 25,
+            "wr_pct": 52.0,
+            "net_pnl_usd": 669.89,
+            "pf": 2.39
+          },
+          {
+            "symbol": "AVAXUSDT",
+            "tier": "T1",
+            "trades": 56,
+            "wr_pct": 53.6,
+            "net_pnl_usd": 507.75,
+            "pf": 1.75
+          },
+          {
+            "symbol": "INJUSDT",
+            "tier": "T2",
+            "trades": 28,
+            "wr_pct": 42.9,
+            "net_pnl_usd": 378.79,
+            "pf": 2.29
+          },
+          {
+            "symbol": "SUIUSDT",
+            "tier": "T1",
+            "trades": 31,
+            "wr_pct": 41.9,
+            "net_pnl_usd": 357.0,
+            "pf": 1.67
+          },
+          {
+            "symbol": "ARBUSDT",
+            "tier": "T2",
+            "trades": 16,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 318.6,
+            "pf": 3.06
+          },
+          {
+            "symbol": "BNBUSDT",
+            "tier": "T1",
+            "trades": 38,
+            "wr_pct": 39.5,
+            "net_pnl_usd": 267.5,
+            "pf": 1.48
+          },
+          {
+            "symbol": "LINKUSDT",
+            "tier": "T1",
+            "trades": 46,
+            "wr_pct": 32.6,
+            "net_pnl_usd": 224.11,
+            "pf": 1.38
+          },
+          {
+            "symbol": "UNIUSDT",
+            "tier": "T1",
+            "trades": 39,
+            "wr_pct": 46.2,
+            "net_pnl_usd": 222.28,
+            "pf": 1.32
+          },
+          {
+            "symbol": "FILUSDT",
+            "tier": "T2",
+            "trades": 16,
+            "wr_pct": 31.2,
+            "net_pnl_usd": 214.26,
+            "pf": 2.49
+          },
+          {
+            "symbol": "ENAUSDT",
+            "tier": "T2",
+            "trades": 22,
+            "wr_pct": 27.3,
+            "net_pnl_usd": 161.64,
+            "pf": 1.2
+          },
+          {
+            "symbol": "ETHUSDT",
+            "tier": "T1",
+            "trades": 35,
+            "wr_pct": 45.7,
+            "net_pnl_usd": 124.53,
+            "pf": 1.35
+          },
+          {
+            "symbol": "1000PEPEUSDT",
+            "tier": "T2",
+            "trades": 24,
+            "wr_pct": 54.2,
+            "net_pnl_usd": 112.72,
+            "pf": 1.21
+          },
+          {
+            "symbol": "1000SHIBUSDT",
+            "tier": "T1",
+            "trades": 36,
+            "wr_pct": 50.0,
+            "net_pnl_usd": 83.98,
+            "pf": 1.15
+          },
+          {
+            "symbol": "BCHUSDT",
+            "tier": "T1",
+            "trades": 50,
+            "wr_pct": 26.0,
+            "net_pnl_usd": 58.5,
+            "pf": 1.07
+          },
+          {
+            "symbol": "ONDOUSDT",
+            "tier": "T2",
+            "trades": 22,
+            "wr_pct": 40.9,
+            "net_pnl_usd": 32.43,
+            "pf": 1.08
+          },
+          {
+            "symbol": "XLMUSDT",
+            "tier": "T1",
+            "trades": 37,
+            "wr_pct": 35.1,
+            "net_pnl_usd": 3.17,
+            "pf": 1.0
+          },
+          {
+            "symbol": "ICPUSDT",
+            "tier": "T2",
+            "trades": 33,
+            "wr_pct": 30.3,
+            "net_pnl_usd": 0.87,
+            "pf": 1.0
+          },
+          {
+            "symbol": "DOTUSDT",
+            "tier": "T2",
+            "trades": 19,
+            "wr_pct": 42.1,
+            "net_pnl_usd": -43.17,
+            "pf": 0.85
+          },
+          {
+            "symbol": "ETCUSDT",
+            "tier": "T2",
+            "trades": 20,
+            "wr_pct": 45.0,
+            "net_pnl_usd": -64.27,
+            "pf": 0.69
+          },
+          {
+            "symbol": "XRPUSDT",
+            "tier": "T1",
+            "trades": 39,
+            "wr_pct": 38.5,
+            "net_pnl_usd": -106.11,
+            "pf": 0.78
+          },
+          {
+            "symbol": "QNTUSDT",
+            "tier": "T2",
+            "trades": 35,
+            "wr_pct": 37.1,
+            "net_pnl_usd": -136.35,
+            "pf": 0.75
+          },
+          {
+            "symbol": "ATOMUSDT",
+            "tier": "T2",
+            "trades": 40,
+            "wr_pct": 40.0,
+            "net_pnl_usd": -175.44,
+            "pf": 0.72
+          },
+          {
+            "symbol": "TAOUSDT",
+            "tier": "T2",
+            "trades": 22,
+            "wr_pct": 18.2,
+            "net_pnl_usd": -210.53,
+            "pf": 0.75
+          },
+          {
+            "symbol": "LTCUSDT",
+            "tier": "T2",
+            "trades": 50,
+            "wr_pct": 30.0,
+            "net_pnl_usd": -261.84,
+            "pf": 0.62
+          },
+          {
+            "symbol": "ALGOUSDT",
+            "tier": "T2",
+            "trades": 32,
+            "wr_pct": 31.2,
+            "net_pnl_usd": -323.49,
+            "pf": 0.53
+          },
+          {
+            "symbol": "JUPUSDT",
+            "tier": "T2",
+            "trades": 22,
+            "wr_pct": 36.4,
+            "net_pnl_usd": -380.28,
+            "pf": 0.46
+          },
+          {
+            "symbol": "AAVEUSDT",
+            "tier": "T2",
+            "trades": 38,
+            "wr_pct": 31.6,
+            "net_pnl_usd": -431.71,
+            "pf": 0.27
+          }
+        ]
+      }
+    },
+    "smart": {
+      "rows": [
+        {
+          "id": "SMART_T1_14__Alpha14__RP2.0_PR10",
+          "syms_n": 14,
+          "6m": {
+            "label": "SMART_T1_14__Alpha14__RP2.0_PR10",
+            "end_eq": 1877.13,
+            "net_pnl": 877.13,
+            "roi_pct": 87.71,
+            "peak_eq": 2019.95,
+            "min_eq": 932.95,
+            "cagr_pct": 87.7,
+            "max_dd_pct": 18.21,
+            "calmar": 4.82,
+            "trades": 69,
+            "wr_pct": 65.2,
+            "pf": 4.32,
+            "avg_hold_d": 12.17,
+            "avg_mfe_pct": 13.94,
+            "ratchets": 0,
+            "funding": -10.9,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 59,
+              "STOP_LOSS": 5,
+              "END_OF_SIM": 5
+            }
+          },
+          "5y": {
+            "label": "SMART_T1_14__Alpha14__RP2.0_PR10",
+            "end_eq": 12830.9,
+            "net_pnl": 11830.9,
+            "roi_pct": 1183.09,
+            "peak_eq": 13118.41,
+            "min_eq": 801.08,
+            "cagr_pct": 64.9,
+            "max_dd_pct": 40.55,
+            "calmar": 1.6,
+            "trades": 941,
+            "wr_pct": 41.7,
+            "pf": 1.83,
+            "avg_hold_d": 8.3,
+            "avg_mfe_pct": 13.06,
+            "ratchets": 0,
+            "funding": -543.26,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 838,
+              "STOP_LOSS": 86,
+              "OPPOSITE_SIGNAL": 12,
+              "END_OF_SIM": 5
+            }
+          },
+          "is_3y": {
+            "label": "SMART_T1_14__Alpha14__RP2.0_PR10",
+            "end_eq": 3909.1,
+            "net_pnl": 2909.1,
+            "roi_pct": 290.91,
+            "peak_eq": 6199.02,
+            "min_eq": 801.08,
+            "cagr_pct": 57.5,
+            "max_dd_pct": 39.26,
+            "calmar": 1.46,
+            "trades": 537,
+            "wr_pct": 38.4,
+            "pf": 1.46,
+            "avg_hold_d": 8.0,
+            "avg_mfe_pct": 12.64,
+            "ratchets": 0,
+            "funding": -306.52,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 476,
+              "STOP_LOSS": 51,
+              "OPPOSITE_SIGNAL": 5,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "SMART_T1_14__Alpha14__RP2.0_PR10",
+            "end_eq": 5526.23,
+            "net_pnl": 4526.23,
+            "roi_pct": 452.62,
+            "peak_eq": 5810.26,
+            "min_eq": 900.0,
+            "cagr_pct": 125.6,
+            "max_dd_pct": 40.79,
+            "calmar": 3.08,
+            "trades": 367,
+            "wr_pct": 45.2,
+            "pf": 1.87,
+            "avg_hold_d": 9.1,
+            "avg_mfe_pct": 13.95,
+            "ratchets": 0,
+            "funding": -121.1,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 324,
+              "STOP_LOSS": 31,
+              "OPPOSITE_SIGNAL": 7,
+              "END_OF_SIM": 5
+            }
+          }
+        },
+        {
+          "id": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR10",
+          "syms_n": 19,
+          "6m": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR10",
+            "end_eq": 1622.58,
+            "net_pnl": 622.58,
+            "roi_pct": 62.26,
+            "peak_eq": 1692.08,
+            "min_eq": 932.95,
+            "cagr_pct": 62.3,
+            "max_dd_pct": 15.02,
+            "calmar": 4.15,
+            "trades": 71,
+            "wr_pct": 57.8,
+            "pf": 2.72,
+            "avg_hold_d": 11.49,
+            "avg_mfe_pct": 13.33,
+            "ratchets": 0,
+            "funding": -11.61,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 61,
+              "STOP_LOSS": 6,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR10",
+            "end_eq": 14604.63,
+            "net_pnl": 13604.63,
+            "roi_pct": 1360.46,
+            "peak_eq": 14880.31,
+            "min_eq": 839.56,
+            "cagr_pct": 69.1,
+            "max_dd_pct": 39.57,
+            "calmar": 1.75,
+            "trades": 1040,
+            "wr_pct": 42.3,
+            "pf": 1.81,
+            "avg_hold_d": 8.16,
+            "avg_mfe_pct": 13.93,
+            "ratchets": 0,
+            "funding": -611.27,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 927,
+              "STOP_LOSS": 96,
+              "OPPOSITE_SIGNAL": 12,
+              "END_OF_SIM": 5
+            }
+          },
+          "is_3y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR10",
+            "end_eq": 4290.12,
+            "net_pnl": 3290.12,
+            "roi_pct": 329.01,
+            "peak_eq": 6538.85,
+            "min_eq": 839.56,
+            "cagr_pct": 62.4,
+            "max_dd_pct": 38.64,
+            "calmar": 1.62,
+            "trades": 577,
+            "wr_pct": 40.2,
+            "pf": 1.46,
+            "avg_hold_d": 7.95,
+            "avg_mfe_pct": 13.62,
+            "ratchets": 0,
+            "funding": -349.2,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 512,
+              "STOP_LOSS": 55,
+              "OPPOSITE_SIGNAL": 5,
+              "END_OF_SIM": 5
+            }
+          },
+          "oos_2y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR10",
+            "end_eq": 5688.97,
+            "net_pnl": 4688.97,
+            "roi_pct": 468.9,
+            "peak_eq": 5961.08,
+            "min_eq": 913.48,
+            "cagr_pct": 128.7,
+            "max_dd_pct": 40.22,
+            "calmar": 3.2,
+            "trades": 383,
+            "wr_pct": 45.7,
+            "pf": 1.81,
+            "avg_hold_d": 9.19,
+            "avg_mfe_pct": 15.4,
+            "ratchets": 0,
+            "funding": -122.92,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 338,
+              "STOP_LOSS": 33,
+              "OPPOSITE_SIGNAL": 7,
+              "END_OF_SIM": 5
+            }
+          }
+        },
+        {
+          "id": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR13_ss6",
+          "syms_n": 19,
+          "6m": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR13_ss6",
+            "end_eq": 1993.3,
+            "net_pnl": 993.3,
+            "roi_pct": 99.33,
+            "peak_eq": 2156.8,
+            "min_eq": 904.06,
+            "cagr_pct": 99.3,
+            "max_dd_pct": 18.53,
+            "calmar": 5.36,
+            "trades": 92,
+            "wr_pct": 56.5,
+            "pf": 3.15,
+            "avg_hold_d": 11.27,
+            "avg_mfe_pct": 13.74,
+            "ratchets": 0,
+            "funding": -16.34,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 78,
+              "STOP_LOSS": 7,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 6
+            }
+          },
+          "5y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR13_ss6",
+            "end_eq": 17576.96,
+            "net_pnl": 16576.96,
+            "roi_pct": 1657.7,
+            "peak_eq": 17881.18,
+            "min_eq": 837.25,
+            "cagr_pct": 75.4,
+            "max_dd_pct": 42.32,
+            "calmar": 1.78,
+            "trades": 1211,
+            "wr_pct": 42.0,
+            "pf": 1.83,
+            "avg_hold_d": 8.2,
+            "avg_mfe_pct": 14.07,
+            "ratchets": 0,
+            "funding": -859.1,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 1089,
+              "STOP_LOSS": 101,
+              "OPPOSITE_SIGNAL": 15,
+              "END_OF_SIM": 6
+            }
+          },
+          "is_3y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR13_ss6",
+            "end_eq": 6628.94,
+            "net_pnl": 5628.94,
+            "roi_pct": 562.89,
+            "peak_eq": 10385.32,
+            "min_eq": 837.25,
+            "cagr_pct": 87.7,
+            "max_dd_pct": 41.53,
+            "calmar": 2.11,
+            "trades": 689,
+            "wr_pct": 39.3,
+            "pf": 1.62,
+            "avg_hold_d": 7.96,
+            "avg_mfe_pct": 13.86,
+            "ratchets": 0,
+            "funding": -570.18,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 618,
+              "STOP_LOSS": 59,
+              "OPPOSITE_SIGNAL": 6,
+              "END_OF_SIM": 6
+            }
+          },
+          "oos_2y": {
+            "label": "SMART_T1+T2M5_19__Alpha14__RP2.0_PR13_ss6",
+            "end_eq": 6009.95,
+            "net_pnl": 5009.95,
+            "roi_pct": 501.0,
+            "peak_eq": 6343.47,
+            "min_eq": 881.12,
+            "cagr_pct": 134.8,
+            "max_dd_pct": 45.43,
+            "calmar": 2.97,
+            "trades": 475,
+            "wr_pct": 44.2,
+            "pf": 1.72,
+            "avg_hold_d": 8.85,
+            "avg_mfe_pct": 14.43,
+            "ratchets": 0,
+            "funding": -139.5,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 418,
+              "STOP_LOSS": 43,
+              "OPPOSITE_SIGNAL": 8,
+              "END_OF_SIM": 6
+            }
+          }
+        },
+        {
+          "id": "SMART_T2_MOM10__Alpha14__RP2.0_PR10",
+          "syms_n": 10,
+          "6m": {
+            "label": "SMART_T2_MOM10__Alpha14__RP2.0_PR10",
+            "end_eq": 1622.57,
+            "net_pnl": 622.57,
+            "roi_pct": 62.26,
+            "peak_eq": 1655.71,
+            "min_eq": 792.75,
+            "cagr_pct": 62.3,
+            "max_dd_pct": 21.74,
+            "calmar": 2.86,
+            "trades": 72,
+            "wr_pct": 36.1,
+            "pf": 2.23,
+            "avg_hold_d": 8.45,
+            "avg_mfe_pct": 14.24,
+            "ratchets": 0,
+            "funding": -8.62,
+            "exit_reasons": {
+              "STOP_LOSS": 7,
+              "SIDEWAYS_EXIT": 61,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "SMART_T2_MOM10__Alpha14__RP2.0_PR10",
+            "end_eq": 8592.45,
+            "net_pnl": 7592.45,
+            "roi_pct": 759.25,
+            "peak_eq": 8880.18,
+            "min_eq": 969.52,
+            "cagr_pct": 52.4,
+            "max_dd_pct": 38.97,
+            "calmar": 1.34,
+            "trades": 699,
+            "wr_pct": 41.2,
+            "pf": 1.67,
+            "avg_hold_d": 8.1,
+            "avg_mfe_pct": 16.77,
+            "ratchets": 0,
+            "funding": -420.81,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 631,
+              "STOP_LOSS": 60,
+              "OPPOSITE_SIGNAL": 3,
+              "END_OF_SIM": 5
+            }
+          },
+          "is_3y": {
+            "label": "SMART_T2_MOM10__Alpha14__RP2.0_PR10",
+            "end_eq": 3136.15,
+            "net_pnl": 2136.15,
+            "roi_pct": 213.62,
+            "peak_eq": 4504.33,
+            "min_eq": 969.52,
+            "cagr_pct": 46.3,
+            "max_dd_pct": 37.26,
+            "calmar": 1.24,
+            "trades": 329,
+            "wr_pct": 38.0,
+            "pf": 1.58,
+            "avg_hold_d": 8.22,
+            "avg_mfe_pct": 18.44,
+            "ratchets": 0,
+            "funding": -270.47,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 293,
+              "STOP_LOSS": 31,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "SMART_T2_MOM10__Alpha14__RP2.0_PR10",
+            "end_eq": 3451.3,
+            "net_pnl": 2451.3,
+            "roi_pct": 245.13,
+            "peak_eq": 3545.4,
+            "min_eq": 873.33,
+            "cagr_pct": 80.3,
+            "max_dd_pct": 40.34,
+            "calmar": 1.99,
+            "trades": 328,
+            "wr_pct": 42.7,
+            "pf": 1.81,
+            "avg_hold_d": 8.05,
+            "avg_mfe_pct": 15.2,
+            "ratchets": 0,
+            "funding": -59.5,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 296,
+              "STOP_LOSS": 27,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          }
+        },
+        {
+          "id": "SMART_T2_MOM10__V2_TRAIL10__RP2.0_PR10",
+          "syms_n": 10,
+          "6m": {
+            "label": "SMART_T2_MOM10__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 1034.29,
+            "net_pnl": 34.29,
+            "roi_pct": 3.43,
+            "peak_eq": 1101.79,
+            "min_eq": 743.81,
+            "cagr_pct": 3.4,
+            "max_dd_pct": 26.57,
+            "calmar": 0.13,
+            "trades": 81,
+            "wr_pct": 35.8,
+            "pf": 1.08,
+            "avg_hold_d": 7.57,
+            "avg_mfe_pct": 12.83,
+            "ratchets": 8,
+            "funding": -6.96,
+            "exit_reasons": {
+              "STOP_LOSS": 10,
+              "SIDEWAYS_EXIT": 59,
+              "PROFIT_TRAIL": 8,
+              "END_OF_SIM": 4
+            }
+          },
+          "5y": {
+            "label": "SMART_T2_MOM10__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 8004.98,
+            "net_pnl": 7004.98,
+            "roi_pct": 700.5,
+            "peak_eq": 8390.61,
+            "min_eq": 962.77,
+            "cagr_pct": 50.3,
+            "max_dd_pct": 40.56,
+            "calmar": 1.24,
+            "trades": 824,
+            "wr_pct": 42.2,
+            "pf": 1.51,
+            "avg_hold_d": 6.66,
+            "avg_mfe_pct": 15.52,
+            "ratchets": 120,
+            "funding": -376.08,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 623,
+              "STOP_LOSS": 76,
+              "PROFIT_TRAIL": 117,
+              "OPPOSITE_SIGNAL": 3,
+              "END_OF_SIM": 5
+            }
+          },
+          "is_3y": {
+            "label": "SMART_T2_MOM10__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 3167.97,
+            "net_pnl": 2167.97,
+            "roi_pct": 216.8,
+            "peak_eq": 4672.35,
+            "min_eq": 962.77,
+            "cagr_pct": 46.8,
+            "max_dd_pct": 37.41,
+            "calmar": 1.25,
+            "trades": 386,
+            "wr_pct": 40.7,
+            "pf": 1.5,
+            "avg_hold_d": 6.79,
+            "avg_mfe_pct": 17.09,
+            "ratchets": 55,
+            "funding": -220.0,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 286,
+              "STOP_LOSS": 42,
+              "PROFIT_TRAIL": 53,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          },
+          "oos_2y": {
+            "label": "SMART_T2_MOM10__V2_TRAIL10__RP2.0_PR10",
+            "end_eq": 2303.75,
+            "net_pnl": 1303.75,
+            "roi_pct": 130.38,
+            "peak_eq": 2429.51,
+            "min_eq": 873.33,
+            "cagr_pct": 48.8,
+            "max_dd_pct": 37.99,
+            "calmar": 1.28,
+            "trades": 386,
+            "wr_pct": 42.8,
+            "pf": 1.34,
+            "avg_hold_d": 6.69,
+            "avg_mfe_pct": 14.11,
+            "ratchets": 56,
+            "funding": -55.18,
+            "exit_reasons": {
+              "SIDEWAYS_EXIT": 292,
+              "STOP_LOSS": 34,
+              "PROFIT_TRAIL": 55,
+              "OPPOSITE_SIGNAL": 1,
+              "END_OF_SIM": 4
+            }
+          }
+        }
+      ],
+      "breakdowns": {}
+    }
+  },
+  "generated_utc": "2026-12-12T00:55:50.377446+00:00"
+}

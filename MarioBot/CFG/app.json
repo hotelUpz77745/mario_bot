@@ -131,8 +131,8 @@
     "mock_execution": {
         "start_balance_usd": 1000.0,
         "_desc_start_balance_usd": "Стартовый баланс сухого мок-брокера в USD (1000.0 = $1,000)",
-        "leverage": 20,
-        "_desc_leverage": "Только подсветка (в расчётах сайзинга не участвует)",
+        "_leverage_display": 20,
+        "_desc_leverage_display": "Только декоративная подсветка (суффикс _*): в расчётах сайзинга и маржи не участвует",
         "taker_fee_rate": 0.0005,
         "_desc_taker_fee_rate": "Комиссия taker как доля от единицы (0.0005 = 0.05%)"
     },

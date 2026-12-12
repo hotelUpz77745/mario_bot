@@ -12,10 +12,10 @@ from MarioBot.CORE.models import OpenPosition, OrderPlan, SideType
 class MockLiveExecutionBroker(ExecutionBroker):
     """Имитирует исполнение рыночных ордеров и хранение открытых позиций."""
 
-    def __init__(self, start_balance_usd: float, leverage: int, taker_fee_rate: float):
+    def __init__(self, start_balance_usd: float, leverage: Optional[int] = None, taker_fee_rate: float = 0.0005):
         self.logger = UnifiedLogger("MockLiveBroker")
         self.balance_usd: float = float(start_balance_usd)
-        self.leverage: int = int(leverage)
+        self.leverage: Optional[int] = int(leverage) if leverage is not None else None
         self.taker_fee_rate: float = float(taker_fee_rate)
         self.positions: Dict[str, OpenPosition] = {}
 
@@ -52,9 +52,9 @@ class MockLiveExecutionBroker(ExecutionBroker):
     def submit_market_with_bracket(self, plan: OrderPlan) -> bool:
         if plan.symbol in self.positions:
             return False
-        margin = plan.notional_usd / float(self.leverage)
+        margin = (plan.notional_usd / float(self.leverage)) if self.leverage is not None else 0.0
         fee = plan.notional_usd * self.taker_fee_rate
-        if margin + fee > self.get_free_margin_usd():
+        if self.leverage is not None and margin + fee > self.get_free_margin_usd():
             self.logger.warning(f"[MOCK] Недостаточно маржи для {plan.symbol} {plan.side}")
             return False
 
@@ -80,9 +80,9 @@ class MockLiveExecutionBroker(ExecutionBroker):
         pos = self.positions.get(plan.symbol)
         if pos is None or pos.side != plan.side or plan.qty <= 0.0:
             return False
-        add_margin = plan.notional_usd / float(self.leverage)
+        add_margin = (plan.notional_usd / float(self.leverage)) if self.leverage is not None else 0.0
         add_fee = plan.notional_usd * self.taker_fee_rate
-        if add_margin + add_fee > self.get_free_margin_usd():
+        if self.leverage is not None and add_margin + add_fee > self.get_free_margin_usd():
             return False
         self.balance_usd -= add_fee
         tot_qty = pos.qty + plan.qty

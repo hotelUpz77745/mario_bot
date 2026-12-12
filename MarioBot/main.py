@@ -45,7 +45,7 @@ def build_prod_runtime(passport_filename: str | None = None) -> tuple[TradeEngin
     mock_cfg = app_cfg["mock_execution"]
     broker = MockLiveExecutionBroker(
         start_balance_usd=float(mock_cfg["start_balance_usd"]),
-        leverage=int(mock_cfg["leverage"]),
+        leverage=None,
         taker_fee_rate=float(mock_cfg["taker_fee_rate"]),
     )
     orchestrator = TradeEngineOrchestrator(
