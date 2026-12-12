@@ -94,3 +94,6 @@ if __name__ == "__main__":
 # Примеры запуска:
 # python MarioPaper/main.py           (бумажный бот; --check = только проверка инициализации)
 # python MarioBot/main.py             (боевой бот; dry_run: true по умолчанию)
+
+
+# source C:/Users/User/Desktop/My_Pro/HP_EliteBook_735_old/WORKSPACE/COMMON/.ssh-autostart.sh
