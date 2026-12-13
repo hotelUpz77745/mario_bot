@@ -174,14 +174,14 @@
           "_desc_apply_signal_multipliers": "true = умножать на множители сигнала; false = строго ровно notional_usd"
         },
         "risk_parity_atr": {
-          "risk_per_trade_usd": 20.0,
-          "_desc_risk_per_trade_usd": "Фоллбек фиксированного риска до 5*ATR стопа на 1 сделку в USDT (20.0 = $20; работает только при risk_per_trade_equity_ratio = null)",
-          "risk_per_trade_equity_ratio": 0.02,
-          "_desc_risk_per_trade_equity_ratio": "Автореинвест риска от текущего equity (0.02 = 2.0% -> $20 на $1,000; ADR-028 Alpha14: 5Y $12,830.90 / DD 40.55% / Calmar 1.60 / PF 1.83)",
-          "min_notional_usd": 100.0,
-          "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (100.0 = $100; по образцу NVDA)",
-          "max_notional_usd": 700.0,
-          "_desc_max_notional_usd": "Максимальный защитный потолок объёма 1 позиции в USDT (700.0 = $700; по образцу NVDA)",
+          "risk_per_trade_usd": 25.0,
+          "_desc_risk_per_trade_usd": "Фоллбек фиксированного риска до 5*ATR стопа на 1 сделку в USDT (25.0 = $25; работает только при risk_per_trade_equity_ratio = null)",
+          "risk_per_trade_equity_ratio": 0.025,
+          "_desc_risk_per_trade_equity_ratio": "Автореинвест риска от текущего equity (0.025 = 2.5% -> $25 на $1,000; ADR-031 паритет с MarioGrid при cap $150-$1,000 и PR=0.125: 5Y $18,809.42 / DD 42.26% / Calmar 1.84 / PF 1.86)",
+          "min_notional_usd": 150.0,
+          "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (150.0 = $150; единый стандарт с MarioGrid)",
+          "max_notional_usd": 1000.0,
+          "_desc_max_notional_usd": "Максимальный защитный потолок объёма 1 позиции в USDT (1000.0 = $1,000; единый стандарт с MarioGrid)",
           "apply_signal_multipliers": true,
           "_desc_apply_signal_multipliers": "true = умножать базовый risk_parity сайз на множители уверенности Маркова/BTC/Funding (vol_mult исключён, т.к. ATR уже в знаменателе); false = чистый risk_parity"
         }

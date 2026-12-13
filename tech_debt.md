@@ -613,6 +613,18 @@ https://www.youtube.com/watch?v=DAHzFUyPgeU
   * **Лучшие каузальные WF-селекторы уступили статичному `Top-14`:** `WF_PAST_PF_180D_TOP19 (0.13/6)` `$11,473.39 / DD 55.21% / Calmar 1.11`, `WF_MARIO_TOP14_PR13_ss6` `$10,544.38 / DD 50.17% / Calmar 1.17`, `WF_HIGH_ER_LOWCORR_TOP14_PR13_ss6` `$10,209.34 / DD 62.57% / Calmar 0.92`, `WF_MARIO_TOP14 (0.10/5)` `$9,538.23 / DD 46.55% / Calmar 1.19`, `WF_PAST_PF_180D_TOP14` `$6,894.86 / DD 43.83%`, `WF_CHERRY_CORR_TOP14` `$6,649.14 / DD 67.00%`.
 * **Решение:** Гипотеза об оверфиттинге выборочного комбо `SMART_T1+T2M5_19 ($17,576.96)` подтверждена: без подглядывания в будущее прошлый PF/корреляция альтов Tier-2 возвращаются к среднему и ухудшают соотношение доходность/просадка. Прод- и paper-конфиги (`MarioBot/CFG/app.json`, `MarioPaper/CFG/app.json`) зафиксированы на эталонном пуле **`Top-14` (`Alpha14`)** без добавления Tier-2.
 
+---
+
+### ADR-031: Выравнивание рисков классического `Mario` до единого стандарта с `MarioGrid` (`RP 2.5% eq`, `min=$150`, `max=$1,000`, `PR=0.125`) (2026-12-14)
+* **Цель:** Поставить обоим ботам (`Mario` и `MarioGrid`) на пуле `Tier-1 (14 монет)` одинаковые параметры риск-менеджмента: `risk_per_trade_equity_ratio = 0.025 (2.5%)`, `risk_per_trade_usd = 25.0`, `min_notional_usd = 150.0`, `max_notional_usd = 1000.0`.
+* **Калибровка `max_portfolio_risk_ratio` (`Alpha14`, `2021-11-01..2026-12-07`, `RP 2.5%`, cap `$150–$1,000`, реальный Funding):**
+  * `PR = 0.100`: `$17,698.01 (+1,669.8%) | DD 47.02% | Min $750.83 | Cal 1.61 | PF 1.87 | WR 42.2% | 868 сд. | F $-771.29 | IS +412.9%/45.2% | OOS +524.1%/47.6% | 6M $1,751.60 (+75.2%/18.9%/PF 3.59)`
+  * **`PR = 0.125` (оптимум `#1`, ровно `5 * 2.5%` под `max_same_side_positions=5`):** **`$18,809.42 (+1,780.9%) | DD 42.26% | Min $845.97 | Cal 1.84 | PF 1.86 | WR 42.6% | 935 сд. | F $-777.70 | IS +523.5%/42.3% | OOS +622.7%/45.2% | 6M $1,821.84 (+82.2%/23.5%/PF 2.44/WR 58.1%/74 сд.)`**
+  * `PR = 0.150`: `$17,515.24 (+1,651.5%) | DD 54.16% | Min $686.38 | Cal 1.39 | PF 1.80 | 6M $2,121.02 (+112.1%)`
+  * `PR = 0.180`: `$18,025.60 (+1,702.6%) | DD 51.28% | Min $739.66 | Cal 1.49 | PF 1.80 | 6M $2,185.49 (+118.5%)`
+* **Внедрение:** Обновлены [`MarioBot/CFG/app.json`](file:///C:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/CFG/app.json), [`MarioPaper/CFG/app.json`](file:///C:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioPaper/CFG/app.json), [`markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json`](file:///C:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/CFG/strategies/markov_pure_4h_gmm_conf_antichop_exit_sw_sl5_top14_r15.json) (`max_portfolio_risk_ratio = 0.125`) и [`test_top15_compounding_passport.py`](file:///C:/Users/user/Desktop/My_Pro/HP_EliteBook_735_old/MY/Mario/MarioBot/tests/test_top15_compounding_passport.py). (`MarioGridBot` и `MarioGridPaper` уже были на `RP 2.5% / $150–$1,000`).
+
+
 
 
 
