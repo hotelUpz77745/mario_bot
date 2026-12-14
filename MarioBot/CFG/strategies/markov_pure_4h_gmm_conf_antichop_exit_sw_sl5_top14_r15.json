@@ -208,6 +208,8 @@
         "_desc_enabled": "Портфельный риск-контроллер (доказан в ADR-017 с реальным Funding Rate)",
         "max_same_side_positions": 5,
         "_desc_max_same_side_positions": "Максимум 5 одновременных позиций в одном направлении LONG или SHORT (защита от синхронных обвалов)",
+        "_recommended_min_leverage_display": "5x",
+        "_desc_recommended_min_leverage_display": "Правило 11 (только документация, в расчёте объёма НЕ участвует): при max_same_side_positions=5 и max_open_positions=10 (RP 2.5% eq) на счёте Binance Futures (HEDGE) должно стоять плечо >= 5x (оптимально 5x-10x), чтобы хватало свободной маржи на 5-10 одновременных позиций суммарным номиналом ~1.1x-2.8x от equity (на 1x маржи не хватит)",
         "max_portfolio_risk_ratio": 0.125,
         "_desc_max_portfolio_risk_ratio": "Максимальный суммарный открытый риск до виртуальных стопов как доля от equity (0.125 = 12.5% equity = ровно 5 односторонних позиций по 2.5% риска; оптимум ADR-031: Calmar 1.84, DD 42.26%)",
         "dd_throttle_enabled": false,
