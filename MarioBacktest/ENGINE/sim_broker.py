@@ -39,6 +39,7 @@ class SimExecutionBroker(ExecutionBroker):
         self.pending_orders: Dict[str, OrderPlan] = {}
         self.pending_scale_ins: Dict[str, OrderPlan] = {}
         self.last_close_prices: Dict[str, float] = {}
+        self.last_price_ts_ms: Dict[str, int] = {}
         self.closed_trades: List[ClosedTrade] = []
         self.total_funding_usd: float = 0.0
 
@@ -181,10 +182,9 @@ class SimExecutionBroker(ExecutionBroker):
         self.pending_scale_ins[plan.symbol] = plan
         return True
 
-    def fill_pending_at_minute_open(self, symbol: str, ts_ms: int, open_price: float) -> None:
+    def fill_pending_closes_at_minute_open(self, symbol: str, ts_ms: int, open_price: float) -> None:
         if open_price <= 0.0:
             return
-
         close_reason = self.pending_closes.pop(symbol, None)
         if close_reason is not None and symbol in self.positions:
             pos = self.positions[symbol]
@@ -194,6 +194,25 @@ class SimExecutionBroker(ExecutionBroker):
                 else open_price * (1.0 + self.slippage_rate)
             )
             self._close_position(symbol, pos, exit_px, ts_ms, self.taker_fee_rate, close_reason)
+
+    def fill_pending_entries_at_minute_open(self, symbol: str, ts_ms: int, open_price: float) -> None:
+        if open_price <= 0.0:
+            return
+        self.last_close_prices[symbol] = float(open_price)
+        self.last_price_ts_ms[symbol] = int(ts_ms)
+        plan = self.pending_orders.pop(symbol, None)
+        if plan is not None and symbol not in self.positions:
+            self._execute_open_plan(plan, ts_ms, open_price)
+        scale_plan = self.pending_scale_ins.pop(symbol, None)
+        if scale_plan is not None and symbol in self.positions:
+            self._execute_scale_in(scale_plan, open_price)
+
+    def fill_pending_at_minute_open(self, symbol: str, ts_ms: int, open_price: float) -> None:
+        if open_price <= 0.0:
+            return
+        self.last_close_prices[symbol] = float(open_price)
+        self.last_price_ts_ms[symbol] = int(ts_ms)
+        self.fill_pending_closes_at_minute_open(symbol, ts_ms, open_price)
 
         plan = self.pending_orders.pop(symbol, None)
         if plan is not None and symbol not in self.positions:
@@ -261,6 +280,7 @@ class SimExecutionBroker(ExecutionBroker):
 
     def process_1m_bar(self, symbol: str, ts_ms: int, o: float, h: float, l: float, c: float) -> None:
         self.last_close_prices[symbol] = c
+        self.last_price_ts_ms[symbol] = int(ts_ms) + 60_000
         pos = self.positions.get(symbol)
         if pos is None:
             return

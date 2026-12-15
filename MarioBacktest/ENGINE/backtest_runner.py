@@ -260,6 +260,8 @@ class BacktestRunner:
 
         # 1. Прогрев на блоках таймфрейма
         orchestrator.set_trading_enabled(False)
+        orchestrator.set_portfolio_ready(False)
+        port_ma_enabled = bool(passport.portfolio_profit_closer.enabled)
         warmup_blocks, sim_blocks = self._get_blocks(dataset, tf_ms, feed_indices)
         sub1h_all = self._get_1h_subblocks(dataset, sim_blocks, active_indices) if hourly_trail else None
         for _s, _e, block_candles, _slice in warmup_blocks:
@@ -275,6 +277,7 @@ class BacktestRunner:
 
         # 2. Боевая симуляция
         orchestrator.set_trading_enabled(True)
+        orchestrator.set_portfolio_ready(True)
         s_ts = dataset.sim_ts_ms
         s_valid = dataset.sim_valid
         s_fund_rates = dataset.sim_funding_rates
@@ -310,6 +313,19 @@ class BacktestRunner:
                         )
                         broker.apply_funding(sym_f, ts_f, rt_f, mark_px)
 
+            if port_ma_enabled and broker.pending_closes:
+                for sym, col in active_indices:
+                    if sym not in broker.pending_closes:
+                        continue
+                    v_col = s_valid[s_i:e_i, col]
+                    if np.any(v_col):
+                        fp = int(np.flatnonzero(v_col)[0])
+                        broker.fill_pending_closes_at_minute_open(
+                            sym, int(s_ts[s_i + fp]), float(block_ohlcv[fp, col, 0])
+                        )
+                if not broker.positions:
+                    orchestrator.on_portfolio_tick(int(s_ts[s_i]) + 60_000)
+
             if prev_candles is not None:
                 if bench_sym is not None and bench_sym in prev_candles:
                     orchestrator.on_benchmark_candle(prev_candles[bench_sym])
@@ -321,21 +337,85 @@ class BacktestRunner:
                             broker.update_symbol_atr(sym, orchestrator.signal_plugin.get_atr(sym))  # type: ignore[attr-defined]
 
             if broker.pending_orders or broker.pending_closes or broker.pending_scale_ins:
-                for sym, col in active_indices:
-                    if (
-                        sym not in broker.pending_orders
-                        and sym not in broker.pending_closes
-                        and sym not in broker.pending_scale_ins
-                    ):
-                        continue
-                    v_col = s_valid[s_i:e_i, col]
-                    if np.any(v_col):
-                        first_pos = int(np.flatnonzero(v_col)[0])
-                        broker.fill_pending_at_minute_open(
-                            sym, int(s_ts[s_i + first_pos]), float(block_ohlcv[first_pos, col, 0])
-                        )
+                if port_ma_enabled:
+                    for sym, col in active_indices:
+                        if sym not in broker.pending_closes:
+                            continue
+                        v_col = s_valid[s_i:e_i, col]
+                        if np.any(v_col):
+                            fp = int(np.flatnonzero(v_col)[0])
+                            broker.fill_pending_closes_at_minute_open(
+                                sym, int(s_ts[s_i + fp]), float(block_ohlcv[fp, col, 0])
+                            )
+                    if not broker.positions:
+                        orchestrator.on_portfolio_tick(int(s_ts[s_i]) + 60_000)
+                    for sym, col in active_indices:
+                        if sym not in broker.pending_orders and sym not in broker.pending_scale_ins:
+                            continue
+                        v_col = s_valid[s_i:e_i, col]
+                        if np.any(v_col):
+                            fp = int(np.flatnonzero(v_col)[0])
+                            broker.fill_pending_entries_at_minute_open(
+                                sym, int(s_ts[s_i + fp]), float(block_ohlcv[fp, col, 0])
+                            )
+                else:
+                    for sym, col in active_indices:
+                        if (
+                            sym not in broker.pending_orders
+                            and sym not in broker.pending_closes
+                            and sym not in broker.pending_scale_ins
+                        ):
+                            continue
+                        v_col = s_valid[s_i:e_i, col]
+                        if np.any(v_col):
+                            first_pos = int(np.flatnonzero(v_col)[0])
+                            broker.fill_pending_at_minute_open(
+                                sym, int(s_ts[s_i + first_pos]), float(block_ohlcv[first_pos, col, 0])
+                            )
 
-            if broker.positions:
+            if broker.positions and port_ma_enabled:
+                hr_end_map = (
+                    {he - 1: h_candles for _hs, he, h_candles in sub1h_all[blk_idx]}
+                    if (hourly_trail and sub1h_all is not None)
+                    else {}
+                )
+                block_len = e_i - s_i
+                ts_block_list = s_ts[s_i:e_i].tolist()
+                open_cols = [(sym, col) for sym, col in active_indices if sym in broker.positions]
+                col_valid_lists = {col: s_valid[s_i:e_i, col].tolist() for _sym, col in open_cols}
+                col_ohlc_lists = {col: block_ohlcv[:, col, :4].tolist() for _sym, col in open_cols}
+                process_1m = broker.process_1m_bar
+                on_port_tick = orchestrator.on_portfolio_tick
+                get_eq = broker.get_equity_usd
+                rec_eq = tracker.record
+                pos_dict = broker.positions
+                pend_closes = broker.pending_closes
+                for k in range(block_len):
+                    t_ms = ts_block_list[k]
+                    if pend_closes:
+                        for sym, col in open_cols:
+                            if sym in pend_closes and col_valid_lists[col][k]:
+                                broker.fill_pending_closes_at_minute_open(sym, t_ms, col_ohlc_lists[col][k][0])
+                        if not pos_dict:
+                            rec_eq(t_ms, get_eq(), False)
+                            on_port_tick(t_ms + 60_000)
+                            break
+                    for sym, col in open_cols:
+                        if sym in pos_dict and col_valid_lists[col][k]:
+                            o, h, l, c = col_ohlc_lists[col][k]
+                            process_1m(sym, t_ms, o, h, l, c)
+                    rec_eq(t_ms, get_eq(), False)
+                    if not pos_dict:
+                        on_port_tick(t_ms + 60_000)
+                        break
+                    if hr_end_map and k in hr_end_map:
+                        for sym_h, c_1h in hr_end_map[k].items():
+                            if sym_h in pos_dict:
+                                orchestrator.on_1h_candle_close(sym_h, c_1h)
+                    on_port_tick(t_ms + 60_000)
+                if pos_dict:
+                    rec_eq(int(s_ts[e_i - 1]), get_eq(), False)
+            elif broker.positions:
                 if hourly_trail and sub1h_all is not None:
                     self._run_1h_subblocks(
                         s_i, e_i, s_ts, s_valid, block_ohlcv, active_indices, broker, orchestrator, sub1h_all[blk_idx]
@@ -383,6 +463,8 @@ class BacktestRunner:
                 bar = block_candles.get(sym)
                 if bar is not None:
                     broker.last_close_prices[sym] = bar.close
+            if port_ma_enabled and not broker.positions:
+                orchestrator.on_portfolio_tick(int(s_ts[e_i - 1]) + 60_000)
 
             tracker.record(int(s_ts[e_i - 1]), broker.get_equity_usd(), record_curve_point=True)
             prev_candles = block_candles
