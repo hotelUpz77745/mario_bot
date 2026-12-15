@@ -86,14 +86,16 @@ class MarioTelegramRouter:
 
         if slot is not None:
             cap = slot.passport.capital
-            if cap.sizing_mode == "risk_parity_atr":
+            if cap.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
                 if cap.risk_parity_risk_equity_ratio is not None:
                     r_desc = f"{cap.risk_parity_risk_equity_ratio * 100.0:.2f}% eq"
                 else:
                     r_desc = f"${float(cap.risk_parity_risk_per_trade_usd or 0.0):.0f}/tr"
+                tag = cap.sizing_mode.upper()
+                sfx = " × eq/base" if cap.sizing_mode == "reinvest_risk_parity_grid" else ""
                 sz_desc = (
-                    f"RISK_PARITY_ATR ({r_desc}, "
-                    f"${float(cap.risk_parity_min_notional_usd or 0.0):.0f}..${float(cap.risk_parity_max_notional_usd or 0.0):.0f})"
+                    f"{tag} ({r_desc}, "
+                    f"${float(cap.risk_parity_min_notional_usd or 0.0):.0f}..${float(cap.risk_parity_max_notional_usd or 0.0):.0f}{sfx})"
                 )
             elif cap.sizing_mode == "reinvest":
                 sz_desc = f"REINVEST ({(cap.reinvest_notional_equity_ratio or 0.0) * 100.0:.1f}% eq)"
@@ -113,6 +115,14 @@ class MarioTelegramRouter:
                 f"Equity: <b>${eq:,.2f}</b> (Peak: <code>${peak_eq:,.2f}</code>) | "
                 f"Открыто позиций: <b>{len(open_pos)}/{cap.max_open_positions}</b>"
             )
+            orch = getattr(slot, "orchestrator", None)
+            p_cl = getattr(orch, "portfolio_closer", None) if orch is not None else None
+            if p_cl is not None and p_cl.cfg.enabled:
+                wave_net = eq - p_cl.cycle_baseline_equity_usd
+                lines.append(
+                    f"📈 Port-MA (<code>{p_cl.cfg.mode}</code>): Wave <code>${wave_net:+.2f}</code> | "
+                    f"Peak <code>${p_cl.peak_profit_usd:+.2f}</code> / Порог <code>+{p_cl.cfg.min_profit_equity_ratio*100:.1f}%</code>"
+                )
             if open_pos:
                 lines.append("")
                 lines.append("📌 <b>Открытые позиции:</b>")

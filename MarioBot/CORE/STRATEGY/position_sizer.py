@@ -31,7 +31,11 @@ class SizingBreakdown:
         btc_mult: float = 1.0,
         fund_mult: float = 1.0,
     ) -> Dict[str, Any]:
-        vol_s = "SKIP(rp)" if self.mode == "risk_parity_atr" else (f"{vol_mult:.2f}" if vol_mult is not None else "1.00")
+        vol_s = (
+            "SKIP(rp)"
+            if self.mode in ("risk_parity_atr", "reinvest_risk_parity_grid")
+            else (f"{vol_mult:.2f}" if vol_mult is not None else "1.00")
+        )
         return {
             "mode": self.mode,
             "base_notional_usd": round(self.base_notional_usd, 2),
@@ -55,6 +59,8 @@ class PositionSizer:
         risk_usd = (equity * risk_per_trade_equity_ratio) if set else risk_per_trade_usd;
         raw_notional = (risk_usd / sl_dist_ratio) * (mult if apply_signal_multipliers else 1.0);
         final_notional = clamp(raw_notional, min_notional_usd, max_notional_usd).
+    - mode == 'reinvest_risk_parity_grid': то же самое, но min_notional_usd / max_notional_usd (и фикс-риск фоллбек)
+        динамически масштабируются как equity_usd / start_balance_usd (нет потолка при разгоне и перегруза на просадке);
     - mode == 'reinvest': target_notional = equity_usd * notional_equity_ratio * (mult if apply_signal_multipliers else 1.0);
     - mode == 'fixed': target_notional = fixed_notional_usd * (mult if apply_signal_multipliers else 1.0);
     - mode == 'legacy_risk' (обратная совместимость для архивных бэктест-паспортов из CFG/artifacts/).
@@ -62,6 +68,7 @@ class PositionSizer:
 
     def __init__(self, cfg: CapitalConfig, spec_manager: SpecManager):
         self.sizing_mode = cfg.sizing_mode
+        self.start_balance_usd = max(1e-9, float(cfg.start_balance_usd))
         self.leverage = cfg.leverage
         self.reinvest_notional_equity_ratio = cfg.reinvest_notional_equity_ratio
         self.reinvest_apply_signal_multipliers = cfg.reinvest_apply_signal_multipliers
@@ -94,16 +101,23 @@ class PositionSizer:
         clamped_min = False
         clamped_max = False
 
-        if self.sizing_mode == "risk_parity_atr":
+        if self.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
+            scale = (
+                max(0.0, float(equity_usd) / self.start_balance_usd)
+                if self.sizing_mode == "reinvest_risk_parity_grid"
+                else 1.0
+            )
             if self.risk_parity_risk_equity_ratio is not None:
                 risk_usd = equity_usd * self.risk_parity_risk_equity_ratio
+            elif self.risk_parity_risk_per_trade_usd is not None:
+                risk_usd = float(self.risk_parity_risk_per_trade_usd) * scale
             else:
-                risk_usd = self.risk_parity_risk_per_trade_usd
+                risk_usd = None
             if risk_usd is None or risk_usd <= 0.0:
                 return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, risk_usd, None, 1.0, reject_reason="ZERO_RISK_BUDGET")
 
-            min_not = float(self.risk_parity_min_notional_usd or 0.0)
-            max_not = float(self.risk_parity_max_notional_usd or 0.0)
+            min_not = float(self.risk_parity_min_notional_usd or 0.0) * scale
+            max_not = float(self.risk_parity_max_notional_usd or 0.0) * scale
             if stop_loss_price is not None and stop_loss_price > 0.0:
                 sl_dist_ratio = abs(entry_price - stop_loss_price) / entry_price
             if sl_dist_ratio is None or sl_dist_ratio <= 1e-6:

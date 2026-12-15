@@ -99,6 +99,7 @@ class MarioRuntimeStateStore:
         self.runtime_dir = Path(runtime_dir)
         self.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.logger = UnifiedLogger("MarioRuntimeStore")
+        self._slot_meta_cache: Dict[str, Dict[str, Any]] = {}
 
     def slot_dir(self, slot_id: str) -> Path:
         return self.runtime_dir / str(slot_id)
@@ -116,23 +117,29 @@ class MarioRuntimeStateStore:
             "start_balance_usd": float(start_balance_usd),
             "realized_balance_usd": float(start_balance_usd),
             "last_funding_bucket": -1,
+            "portfolio_closer_state": None,
             "last_updated_ts_ms": int(time.time() * 1000),
         }
         if not path.exists():
             atomic_write_json(path, default_meta)
+            self._slot_meta_cache[str(slot_id)] = dict(default_meta)
             return default_meta
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-            return {
+            meta = {
                 "slot_id": str(slot_id),
                 "start_balance_usd": float(raw["start_balance_usd"]),
                 "realized_balance_usd": float(raw["realized_balance_usd"]),
                 "last_funding_bucket": int(raw["last_funding_bucket"]),
+                "portfolio_closer_state": raw.get("portfolio_closer_state"),
                 "last_updated_ts_ms": int(raw["last_updated_ts_ms"]),
             }
+            self._slot_meta_cache[str(slot_id)] = dict(meta)
+            return meta
         except Exception as exc:
             self.logger.warning(f"[{slot_id}] Corrupt _slot_state.json ({exc}); resetting to default")
             atomic_write_json(path, default_meta)
+            self._slot_meta_cache[str(slot_id)] = dict(default_meta)
             return default_meta
 
     def save_slot_meta(
@@ -142,14 +149,42 @@ class MarioRuntimeStateStore:
         realized_balance_usd: float,
         last_funding_bucket: int = -1,
     ) -> None:
+        sid = str(slot_id)
+        prev = self._slot_meta_cache.get(sid)
+        if prev is None and self.slot_meta_path(sid).exists():
+            try:
+                prev = json.loads(self.slot_meta_path(sid).read_text(encoding="utf-8"))
+            except Exception:
+                prev = None
         payload = {
-            "slot_id": str(slot_id),
+            "slot_id": sid,
             "start_balance_usd": round(float(start_balance_usd), 6),
             "realized_balance_usd": round(float(realized_balance_usd), 6),
             "last_funding_bucket": int(last_funding_bucket),
+            "portfolio_closer_state": prev.get("portfolio_closer_state") if isinstance(prev, dict) else None,
             "last_updated_ts_ms": int(time.time() * 1000),
         }
-        atomic_write_json(self.slot_meta_path(slot_id), payload)
+        self._slot_meta_cache[sid] = dict(payload)
+        atomic_write_json(self.slot_meta_path(sid), payload)
+
+    def save_portfolio_closer_state(self, slot_id: str, closer_state: Optional[Dict[str, Any]]) -> None:
+        sid = str(slot_id)
+        prev = self._slot_meta_cache.get(sid)
+        if prev is None and self.slot_meta_path(sid).exists():
+            try:
+                prev = json.loads(self.slot_meta_path(sid).read_text(encoding="utf-8"))
+            except Exception:
+                prev = None
+        payload = dict(prev) if isinstance(prev, dict) else {
+            "slot_id": sid,
+            "start_balance_usd": 0.0,
+            "realized_balance_usd": 0.0,
+            "last_funding_bucket": -1,
+        }
+        payload["portfolio_closer_state"] = closer_state
+        payload["last_updated_ts_ms"] = int(time.time() * 1000)
+        self._slot_meta_cache[sid] = dict(payload)
+        atomic_write_json(self.slot_meta_path(sid), payload)
 
     def load_slot_positions(self, slot_id: str, symbols: Iterable[str]) -> Dict[str, OpenPosition]:
         """Загружает активные позиции из CFG/runtime/<slot_id>/<sym>.json (недостающие создаёт в дефолте)."""

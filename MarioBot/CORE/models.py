@@ -15,6 +15,7 @@ ExitReasonType = Literal[
     "TAKE_PROFIT",
     "PROFIT_TRAIL",
     "MA_TRAIL_EXIT",
+    "PORTFOLIO_MA_TP",
     "OPPOSITE_SIGNAL",
     "SIDEWAYS_EXIT",
     "TIME_STOP_EXIT",

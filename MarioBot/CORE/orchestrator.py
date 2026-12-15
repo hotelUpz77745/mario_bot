@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from MarioBot.CORE.config_loader import StrategyPassport
 from MarioBot.CORE.EXECUTION.base_broker import ExecutionBroker
 from MarioBot.CORE.models import Candle, OpenPosition, OrderPlan
@@ -15,6 +15,7 @@ from MarioBot.CORE.STRATEGY.grid_remora_gate import GridRemoraGate, GridStatePro
 from MarioBot.CORE.STRATEGY.markov_regime_filter import MarkovRegimeFilter
 from MarioBot.CORE.STRATEGY.market_sentinel import MarketSentinel
 from MarioBot.CORE.STRATEGY.portfolio_risk_guard import PortfolioRiskGuard
+from MarioBot.CORE.STRATEGY.portfolio_ma_closer import PortfolioCloseDecision, PortfolioMaProfitCloser
 from MarioBot.CORE.STRATEGY.position_sizer import PositionSizer
 from MarioBot.CORE.STRATEGY.remora_dynamic_sizer import RemoraDynamicSizer
 from MarioBot.CORE.STRATEGY.risk_sl_tp_calculator import RiskStopTargetCalculator
@@ -44,6 +45,7 @@ class TradeEngineOrchestrator:
         self.spec_manager = spec_manager
         self.broker = broker
         self.trading_enabled: bool = True
+        self.portfolio_ready: bool = True
         self.audit = audit_logger or MarioAuditLogger(f"Audit[{passport.strategy_id}]")
 
         self.signal_plugin: BaseSignalPlugin = (
@@ -55,6 +57,7 @@ class TradeEngineOrchestrator:
         self.markov_filter = MarkovRegimeFilter(passport.markov_regime)
         self.market_sentinel = MarketSentinel(passport.market_sentinel, passport.symbols)
         self.portfolio_risk = PortfolioRiskGuard(passport.portfolio_risk, passport.capital.start_balance_usd)
+        self.portfolio_closer = PortfolioMaProfitCloser(passport.portfolio_profit_closer, passport.capital.start_balance_usd)
         self.risk_calculator = RiskStopTargetCalculator(passport.risk_management, spec_manager)
         self.position_sizer = PositionSizer(passport.capital, spec_manager)
         self.remora_gate = GridRemoraGate(passport.remora_gate, grid_state_provider)
@@ -80,6 +83,48 @@ class TradeEngineOrchestrator:
 
     def set_trading_enabled(self, enabled: bool) -> None:
         self.trading_enabled = enabled
+
+    def set_portfolio_ready(self, ready: bool) -> None:
+        self.portfolio_ready = bool(ready)
+
+    def on_portfolio_tick(self, now_ms: int) -> PortfolioCloseDecision:
+        """Проверяет портфельный MA-автоклозер по кривой equity (0.1s лупа PROD/PAPER и 1m бэктест)."""
+        if not self.portfolio_ready or not self.portfolio_closer.cfg.enabled:
+            return PortfolioCloseDecision()
+        open_pos = self.broker.get_all_open_positions()
+        last_px = getattr(self.broker, "last_prices", getattr(self.broker, "last_close_prices", {}))
+        last_ts = getattr(self.broker, "last_price_ts_ms", None)
+        dec = self.portfolio_closer.evaluate_tick(
+            equity_usd=self.broker.get_equity_usd(),
+            open_symbols=sorted(open_pos.keys()),
+            last_prices=last_px,
+            now_ms=now_ms,
+            last_price_ts_ms=last_ts,
+        )
+        if not dec.should_close_all or not open_pos:
+            return dec
+
+        closed_pairs: List[Tuple[str, str]] = []
+        for sym, pos in list(open_pos.items()):
+            try:
+                if self._submit_close_with_detail(sym, reason="PORTFOLIO_MA_TP", detail=dec.detail):
+                    closed_pairs.append((sym, pos.side))
+            except Exception as exc:
+                self.audit.logger.error(f"[PORTFOLIO_MA_TP] Close error {sym}: {exc}")
+
+        if closed_pairs and len(closed_pairs) == len(open_pos):
+            self.portfolio_closer.record_portfolio_close(closed_pairs, now_ms, self.broker.get_equity_usd())
+            self.audit.logger.info(
+                f"[PORTFOLIO_MA_TP] Closed {len(closed_pairs)} positions | {dec.detail} | "
+                f"cooldown={self.portfolio_closer.cfg.reentry_cooldown_hours:.1f}h"
+            )
+        elif closed_pairs:
+            cd_ms = int(round(self.portfolio_closer.cfg.reentry_cooldown_hours * 3_600_000.0))
+            if cd_ms > 0:
+                until = int(now_ms) + cd_ms
+                for sym_c, side_c in closed_pairs:
+                    self.portfolio_closer.cooldowns_until_ms[self.portfolio_closer._cooldown_key(sym_c, side_c)] = until
+        return dec
 
     def on_benchmark_candle(self, candle: Candle) -> None:
         self.market_sentinel.update_benchmark(candle)
@@ -190,6 +235,13 @@ class TradeEngineOrchestrator:
         if signal is None:
             return None
 
+        if self.portfolio_closer.is_cooldown_active(symbol, signal.side, candle.close_ts_ms):
+            self.audit.log_signal_reject(
+                symbol, signal.side, "PORTFOLIO_COOLDOWN",
+                f"CD_{self.portfolio_closer.cfg.reentry_cooldown_hours:.1f}h",
+            )
+            return None
+
         open_side = self.broker.get_open_position_side(symbol)
         is_reversal = False
         if open_side is not None:
@@ -261,8 +313,8 @@ class TradeEngineOrchestrator:
             return None
 
         conf_mult = signal.confidence_multiplier if signal.confidence_multiplier is not None else signal.size_multiplier
-        if self.position_sizer.sizing_mode == "risk_parity_atr":
-            # В risk_parity_atr волатильность уже учтена в знаменателе (5*ATR SL) -> исключаем двойной vol_mult!
+        if self.position_sizer.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
+            # В risk_parity волатильность уже учтена в знаменателе (5*ATR SL) -> исключаем двойной vol_mult!
             eff_sig_mult = conf_mult
         else:
             eff_sig_mult = signal.size_multiplier
@@ -325,6 +377,8 @@ class TradeEngineOrchestrator:
             sizing_meta=sizing_meta,
             signal_metrics=sig_meta,
         )
+        if self.broker.open_positions_count() == 0:
+            self.portfolio_closer.ensure_fresh_wave_if_empty(self.broker.get_equity_usd())
         submitted = self.broker.submit_market_with_bracket(plan)
         return plan if submitted else None
 

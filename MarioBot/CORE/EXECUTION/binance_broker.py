@@ -54,6 +54,7 @@ class BinanceFuturesProdBroker(ExecutionBroker):
         self.realized_balance_usd: float = float(start_balance_usd)
         self.positions: Dict[str, OpenPosition] = {}
         self.last_prices: Dict[str, float] = {}
+        self.last_price_ts_ms: Dict[str, int] = {}
         self._last_funding_bucket: int = -1
         self._tracked_symbols: List[str] = []
         self._pending_exit_details: Dict[str, str] = {}
@@ -74,11 +75,12 @@ class BinanceFuturesProdBroker(ExecutionBroker):
                 self._persist_symbol(sym)
             self._dirty_extrema_symbols.discard(sym)
 
-    def on_price_tick(self, symbol: str, price: float) -> None:
+    def on_price_tick(self, symbol: str, price: float, event_time_ms: Optional[int] = None) -> None:
         if price <= 0.0:
             return
         sym_u = symbol.upper().strip()
         self.last_prices[sym_u] = float(price)
+        self.last_price_ts_ms[sym_u] = int(event_time_ms if event_time_ms is not None else time.time() * 1000)
         pos = self.positions.get(sym_u)
         if pos is not None and pos.update_price_extremes(float(price)):
             self._dirty_extrema_symbols.add(sym_u)

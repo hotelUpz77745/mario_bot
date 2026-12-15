@@ -166,6 +166,57 @@ class TestRiskParitySizingAndRiskGuard(unittest.TestCase):
         self.assertAlmostEqual(qty_eq, 6.0, places=2)
         self.assertAlmostEqual(bd_eq.risk_usd or 0.0, 60.0, places=2)
 
+    def test_reinvest_risk_parity_grid_scales_bounds_with_equity(self) -> None:
+        sm = _make_spec_mgr()
+        root_dir = Path(__file__).resolve().parents[2]
+        app_cfg = StrictConfigLoader.read_json(root_dir / "MarioBot" / "CFG" / "app.json")
+        slot_cfg = dict(app_cfg["active_strategies"]["markov_alpha_top14_main"])
+        slot_cfg["sizing"] = dict(slot_cfg["sizing"])
+        slot_cfg["sizing"]["mode"] = "reinvest_risk_parity_grid"
+        passport = StrictConfigLoader.load_strategy_passport(
+            root_dir / "MarioBot" / "CFG" / "strategies" / str(slot_cfg["passport"]),
+            slot_cfg=slot_cfg,
+            slot_id="rrpg_test",
+        )
+        self.assertEqual(passport.capital.sizing_mode, "reinvest_risk_parity_grid")
+
+        sizer = PositionSizer(passport.capital, sm)
+        # 1) На старте ($1,000, scale=1.0): коридор [$150, $1,000], риск $25; SL=2% -> raw $1,250 -> clamp $1,000
+        q1, b1 = sizer.calculate_qty_with_breakdown("SOLUSDT", 1000.0, 1000.0, 100.0, 102.0, size_multiplier=1.0)
+        self.assertTrue(b1.clamped_max)
+        self.assertAlmostEqual(q1 * 100.0, 1000.0, places=1)
+        self.assertEqual(b1.to_meta(vol_mult=1.35)["vol_mult_str"], "SKIP(rp)")
+
+        # 2) Разгон x15 ($15,000): потолок вырастает до $15,000 (SL=2% -> risk=$375 -> raw $18,750 -> clamp $15,000)
+        q15, b15 = sizer.calculate_qty_with_breakdown("SOLUSDT", 15000.0, 15000.0, 100.0, 102.0, size_multiplier=1.0)
+        self.assertTrue(b15.clamped_max)
+        self.assertAlmostEqual(b15.risk_usd or 0.0, 375.0, places=2)
+        self.assertAlmostEqual(q15 * 100.0, 15000.0, places=1)
+
+        # 3) Просадка x0.5 ($500): нижний порог сжимается с $150 до $75 (SL=50% -> risk=$12.50 -> raw $25 -> clamp $75)
+        q_dd, b_dd = sizer.calculate_qty_with_breakdown("SOLUSDT", 500.0, 500.0, 100.0, 150.0, size_multiplier=1.0)
+        self.assertTrue(b_dd.clamped_min)
+        self.assertAlmostEqual(q_dd * 100.0, 75.0, places=1)
+
+        # 4) Фоллбек на фикс-риск $25 при risk_per_trade_equity_ratio=None также масштабируется по equity/start_balance
+        cfg_usd = CapitalConfig(
+            start_balance_usd=1000.0,
+            leverage=None,
+            max_open_positions=10,
+            risk_per_trade_ratio=None,
+            fixed_notional_usd=200.0,
+            sizing_mode="reinvest_risk_parity_grid",
+            risk_parity_risk_per_trade_usd=25.0,
+            risk_parity_risk_equity_ratio=None,
+            risk_parity_min_notional_usd=150.0,
+            risk_parity_max_notional_usd=1000.0,
+            risk_parity_apply_signal_multipliers=False,
+        )
+        sizer_usd = PositionSizer(cfg_usd, sm)
+        q_u, b_u = sizer_usd.calculate_qty_with_breakdown("SOLUSDT", 4000.0, 4000.0, 100.0, 110.0, size_multiplier=1.0)
+        self.assertAlmostEqual(b_u.risk_usd or 0.0, 100.0, places=2)
+        self.assertAlmostEqual(q_u * 100.0, 1000.0, places=1)
+
     def test_portfolio_risk_guard_frees_budget_on_profitable_trail(self) -> None:
         guard = PortfolioRiskGuard(
             PortfolioRiskConfig(

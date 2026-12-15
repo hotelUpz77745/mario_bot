@@ -357,19 +357,15 @@ class MarioClusterRuntime:
             closed_end_ms = (ref_now // tf_ms) * tf_ms
             start_ms = closed_end_ms - (bf_cfg.warmup_days * 86_400_000)
             bench = slot.passport.market_sentinel.benchmark_symbol
-            syms = list(slot.passport.symbols)
-            if bench and bench not in syms:
-                syms.append(bench)
-
+            syms = list(slot.passport.symbols) + ([bench] if bench and bench not in slot.passport.symbols else [])
             events: List[Tuple[int, int, str, Candle]] = []
             for sym in syms:
-                rows = self._fetch_klines_range(sym, slot.passport.timeframe, tf_ms, start_ms, closed_end_ms)
                 is_alt = 0 if sym == bench else 1
-                for c in rows:
+                for c in self._fetch_klines_range(sym, slot.passport.timeframe, tf_ms, start_ms, closed_end_ms):
                     events.append((c.close_ts_ms, is_alt, sym, c))
             events.sort(key=lambda item: (item[0], item[1], item[2]))
-
             slot.orchestrator.set_trading_enabled(False)
+            slot.orchestrator.set_portfolio_ready(False)
             for _ts, _alt, sym, candle in events:
                 slot.timeline.push_candle(candle)
                 if sym == bench:
@@ -377,11 +373,12 @@ class MarioClusterRuntime:
                 if sym in slot.passport.symbols:
                     slot.orchestrator.on_candle_close(sym, candle)
                 total_bars += 1
-
             if hasattr(slot.broker, "restore_and_sync"):
                 slot.broker.restore_and_sync(slot.passport.symbols, fallback_sl_fn=self._build_fallback_sl_fn(slot))
             elif hasattr(slot.broker, "reconcile_positions"):
                 slot.broker.reconcile_positions(slot.passport.symbols)
+            meta = self.runtime_store.load_slot_meta(slot.slot_id, slot.passport.capital.start_balance_usd)
+            slot.orchestrator.portfolio_closer.restore_state(meta.get("portfolio_closer_state"), slot.broker.get_equity_usd())
             # Бэкфилл точного entry_atr для старых рантайм-позиций (приоритет: |SL - Entry| / atr_sl_mult, фоллбек: текущий ATR)
             atr_sl_mult = float(slot.passport.signal.params.get("atr_sl_mult", 5.0))
             for sym_p, pos in slot.broker.get_all_open_positions().items():
@@ -407,6 +404,7 @@ class MarioClusterRuntime:
                         slot.broker.last_prices[sym_p] = snap_px.candle.close
 
             slot.orchestrator.set_trading_enabled(not self.is_paused)
+            slot.orchestrator.set_portfolio_ready(True)
             slot.analytics.update_open_positions(
                 slot.broker.get_all_open_positions(),
                 getattr(slot.broker, "last_prices", {}),
@@ -510,6 +508,18 @@ class MarioClusterRuntime:
                     px = last_px.get(sym_p)
                     if px and px > 0.0 and slot.orchestrator.on_live_tick_trailing(sym_p, px, ts_ms):
                         triggered += 1
+                p_dec = slot.orchestrator.on_portfolio_tick(ts_ms)
+                if p_dec.should_close_all:
+                    triggered += 1
+                    self._dispatch_tg_alert(
+                        f"🏦 <b>[PORTFOLIO_MA_TP] Фиксация всей корзины</b> (<code>{slot.slot_id}</code>)\n"
+                        f"• {p_dec.detail}\n"
+                        f"• Кулдаун повторного входа по закрытым монетам: <code>{slot.orchestrator.portfolio_closer.cfg.reentry_cooldown_hours:.1f}h</code>"
+                    )
+                if p_dec.state_changed:
+                    self.runtime_store.save_portfolio_closer_state(
+                        slot.slot_id, slot.orchestrator.portfolio_closer.export_state()
+                    )
         if self.armor is not None:
             self.armor.on_game_loop_step(self.slots)
         return triggered

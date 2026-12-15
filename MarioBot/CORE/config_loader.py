@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from MarioBot.CORE.STRATEGY.portfolio_ma_closer import PortfolioProfitCloserConfig
+
 
 @dataclass(frozen=True, slots=True)
 class CapitalConfig:
@@ -176,6 +178,7 @@ class StrategyPassport:
     market_sentinel: MarketSentinelConfig
     remora_gate: RemoraGateConfig
     portfolio_risk: PortfolioRiskConfig
+    portfolio_profit_closer: PortfolioProfitCloserConfig
 
 
 class StrictConfigLoader:
@@ -231,6 +234,7 @@ class StrictConfigLoader:
         rg_raw = raw["remora_gate"]
         rg_ds_raw = rg_raw["dynamic_sizing"]
         pr_raw = raw["portfolio_risk"]
+        ppc_raw = raw["portfolio_profit_closer"]
 
         if slot_cfg is not None:
             # Правило 3.1: никаких двойных источников истины между паспортом и app.json['active_strategies']!
@@ -240,34 +244,11 @@ class StrictConfigLoader:
                     f"Single source of truth violation in passport '{raw.get('strategy_id', '?')}': "
                     f"forbidden keys {forbidden} belong strictly to app.json['active_strategies'] / signal.candle_timeframe"
                 )
-            sz_raw = slot_cfg["sizing"]
-            sz_mode = str(sz_raw["mode"]).strip().lower()
-            if sz_mode not in ("risk_parity_atr", "reinvest", "fixed"):
-                raise ValueError(
-                    f"Unsupported sizing.mode: {sz_mode} (expected 'risk_parity_atr', 'reinvest' or 'fixed')"
-                )
-            reinv_raw = sz_raw["reinvest"]
-            fix_raw = sz_raw["fixed"]
-            rp_raw = sz_raw["risk_parity_atr"] if (sz_mode == "risk_parity_atr" or "risk_parity_atr" in sz_raw) else None
-            rp_eq_raw = rp_raw["risk_per_trade_equity_ratio"] if rp_raw is not None else None
             max_pos = slot_cfg["max_open_positions"]
-            capital_cfg = CapitalConfig(
+            capital_cfg = StrictConfigLoader._parse_sizing_cfg(
+                slot_cfg["sizing"],
                 start_balance_usd=float(slot_cfg["start_balance_usd"]),
-                leverage=None,
                 max_open_positions=int(max_pos) if max_pos is not None else None,
-                risk_per_trade_ratio=None,
-                fixed_notional_usd=float(fix_raw["notional_usd"]),
-                sizing_mode=sz_mode,
-                reinvest_notional_equity_ratio=float(reinv_raw["notional_equity_ratio"]),
-                reinvest_apply_signal_multipliers=bool(reinv_raw["apply_signal_multipliers"]),
-                fixed_apply_signal_multipliers=bool(fix_raw["apply_signal_multipliers"]),
-                risk_parity_risk_per_trade_usd=float(rp_raw["risk_per_trade_usd"]) if rp_raw is not None else None,
-                risk_parity_risk_equity_ratio=float(rp_eq_raw) if rp_eq_raw is not None else None,
-                risk_parity_min_notional_usd=float(rp_raw["min_notional_usd"]) if rp_raw is not None else None,
-                risk_parity_max_notional_usd=float(rp_raw["max_notional_usd"]) if rp_raw is not None else None,
-                risk_parity_apply_signal_multipliers=(
-                    bool(rp_raw["apply_signal_multipliers"]) if rp_raw is not None else True
-                ),
             )
             eff_strategy_id = str(slot_id) if slot_id is not None else str(raw["strategy_id"])
             eff_enabled = bool(slot_cfg["enabled"])
@@ -278,33 +259,10 @@ class StrictConfigLoader:
             cap_raw = raw["capital"]
             max_pos = cap_raw["max_open_positions"]
             if "sizing" in cap_raw:
-                sz_raw = cap_raw["sizing"]
-                sz_mode = str(sz_raw["mode"]).strip().lower()
-                if sz_mode not in ("risk_parity_atr", "reinvest", "fixed"):
-                    raise ValueError(
-                        f"Unsupported capital.sizing.mode: {sz_mode} (expected 'risk_parity_atr', 'reinvest' or 'fixed')"
-                    )
-                reinv_raw = sz_raw["reinvest"]
-                fix_raw = sz_raw["fixed"]
-                rp_raw = sz_raw["risk_parity_atr"] if (sz_mode == "risk_parity_atr" or "risk_parity_atr" in sz_raw) else None
-                rp_eq_raw = rp_raw["risk_per_trade_equity_ratio"] if rp_raw is not None else None
-                capital_cfg = CapitalConfig(
+                capital_cfg = StrictConfigLoader._parse_sizing_cfg(
+                    cap_raw["sizing"],
                     start_balance_usd=float(cap_raw["start_balance_usd"]),
-                    leverage=None,
                     max_open_positions=int(max_pos) if max_pos is not None else None,
-                    risk_per_trade_ratio=None,
-                    fixed_notional_usd=float(fix_raw["notional_usd"]),
-                    sizing_mode=sz_mode,
-                    reinvest_notional_equity_ratio=float(reinv_raw["notional_equity_ratio"]),
-                    reinvest_apply_signal_multipliers=bool(reinv_raw["apply_signal_multipliers"]),
-                    fixed_apply_signal_multipliers=bool(fix_raw["apply_signal_multipliers"]),
-                    risk_parity_risk_per_trade_usd=float(rp_raw["risk_per_trade_usd"]) if rp_raw is not None else None,
-                    risk_parity_risk_equity_ratio=float(rp_eq_raw) if rp_eq_raw is not None else None,
-                    risk_parity_min_notional_usd=float(rp_raw["min_notional_usd"]) if rp_raw is not None else None,
-                    risk_parity_max_notional_usd=float(rp_raw["max_notional_usd"]) if rp_raw is not None else None,
-                    risk_parity_apply_signal_multipliers=(
-                        bool(rp_raw["apply_signal_multipliers"]) if rp_raw is not None else True
-                    ),
                 )
             else:
                 risk_ratio = cap_raw["risk_per_trade_ratio"]
@@ -451,9 +409,51 @@ class StrictConfigLoader:
                 max_adverse_funding_rate=float(pr_raw["max_adverse_funding_rate"]),
                 adverse_funding_multiplier=float(pr_raw["adverse_funding_multiplier"]),
             ),
+            portfolio_profit_closer=PortfolioProfitCloserConfig.from_dict(ppc_raw),
         )
         StrictConfigLoader._validate_passport(passport)
         return passport
+
+    @staticmethod
+    def _parse_sizing_cfg(
+        sz_raw: Dict[str, Any],
+        start_balance_usd: float,
+        max_open_positions: Optional[int],
+    ) -> CapitalConfig:
+        """Разбирает унифицированный блок sizing ('reinvest_risk_parity_grid' | 'risk_parity_atr' | 'reinvest' | 'fixed')."""
+        sz_mode = str(sz_raw["mode"]).strip().lower()
+        if sz_mode not in ("reinvest_risk_parity_grid", "risk_parity_atr", "reinvest", "fixed"):
+            raise ValueError(
+                f"Unsupported sizing.mode: {sz_mode} "
+                f"(expected 'reinvest_risk_parity_grid', 'risk_parity_atr', 'reinvest' or 'fixed')"
+            )
+        reinv_raw = sz_raw["reinvest"]
+        fix_raw = sz_raw["fixed"]
+        if sz_mode == "reinvest_risk_parity_grid":
+            rp_raw = sz_raw["reinvest_risk_parity_grid"]
+        elif sz_mode == "risk_parity_atr":
+            rp_raw = sz_raw["risk_parity_atr"]
+        else:
+            rp_raw = sz_raw["risk_parity_atr"] if "risk_parity_atr" in sz_raw else None
+        rp_eq_raw = rp_raw["risk_per_trade_equity_ratio"] if rp_raw is not None else None
+        return CapitalConfig(
+            start_balance_usd=float(start_balance_usd),
+            leverage=None,
+            max_open_positions=max_open_positions,
+            risk_per_trade_ratio=None,
+            fixed_notional_usd=float(fix_raw["notional_usd"]),
+            sizing_mode=sz_mode,
+            reinvest_notional_equity_ratio=float(reinv_raw["notional_equity_ratio"]),
+            reinvest_apply_signal_multipliers=bool(reinv_raw["apply_signal_multipliers"]),
+            fixed_apply_signal_multipliers=bool(fix_raw["apply_signal_multipliers"]),
+            risk_parity_risk_per_trade_usd=float(rp_raw["risk_per_trade_usd"]) if rp_raw is not None else None,
+            risk_parity_risk_equity_ratio=float(rp_eq_raw) if rp_eq_raw is not None else None,
+            risk_parity_min_notional_usd=float(rp_raw["min_notional_usd"]) if rp_raw is not None else None,
+            risk_parity_max_notional_usd=float(rp_raw["max_notional_usd"]) if rp_raw is not None else None,
+            risk_parity_apply_signal_multipliers=(
+                bool(rp_raw["apply_signal_multipliers"]) if rp_raw is not None else True
+            ),
+        )
 
     @staticmethod
     def _validate_passport(p: StrategyPassport) -> None:
@@ -463,20 +463,20 @@ class StrictConfigLoader:
             raise ValueError("start_balance_usd must be positive")
         if p.capital.leverage is not None and p.capital.leverage < 1:
             raise ValueError("leverage must be >= 1 or null")
-        if p.capital.sizing_mode not in ("risk_parity_atr", "reinvest", "fixed", "legacy_risk"):
+        if p.capital.sizing_mode not in ("reinvest_risk_parity_grid", "risk_parity_atr", "reinvest", "fixed", "legacy_risk"):
             raise ValueError(f"Unsupported sizing_mode: {p.capital.sizing_mode}")
-        if p.capital.sizing_mode == "risk_parity_atr":
+        if p.capital.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
             has_usd = p.capital.risk_parity_risk_per_trade_usd is not None and p.capital.risk_parity_risk_per_trade_usd > 0.0
             has_ratio = p.capital.risk_parity_risk_equity_ratio is not None and p.capital.risk_parity_risk_equity_ratio > 0.0
             if not (has_usd or has_ratio):
-                raise ValueError("risk_parity_atr requires positive risk_per_trade_usd or risk_per_trade_equity_ratio")
+                raise ValueError(f"{p.capital.sizing_mode} requires positive risk_per_trade_usd or risk_per_trade_equity_ratio")
             if p.capital.risk_parity_min_notional_usd is None or p.capital.risk_parity_min_notional_usd <= 0.0:
-                raise ValueError("risk_parity_atr.min_notional_usd must be positive")
+                raise ValueError(f"{p.capital.sizing_mode}.min_notional_usd must be positive")
             if (
                 p.capital.risk_parity_max_notional_usd is None
                 or p.capital.risk_parity_max_notional_usd < p.capital.risk_parity_min_notional_usd
             ):
-                raise ValueError("risk_parity_atr.max_notional_usd must be >= min_notional_usd")
+                raise ValueError(f"{p.capital.sizing_mode}.max_notional_usd must be >= min_notional_usd")
         elif p.capital.sizing_mode == "reinvest":
             if p.capital.reinvest_notional_equity_ratio is None or p.capital.reinvest_notional_equity_ratio <= 0.0:
                 raise ValueError("reinvest.notional_equity_ratio must be positive")
