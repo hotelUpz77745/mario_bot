@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -162,6 +162,22 @@ class PortfolioRiskConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class PerSymbolSizingConfig:
+    """Параметры субдомена пер-монетного сайзинга (CFG/sizing/template.json + symbols/*.json)."""
+    enabled: bool
+    template_file: str
+    symbols_dir: str
+
+    @classmethod
+    def from_dict(cls, raw: Dict[str, Any]) -> "PerSymbolSizingConfig":
+        t_file = str(raw["template_file"]).strip()
+        s_dir = str(raw["symbols_dir"]).strip()
+        if not t_file or not s_dir:
+            raise ValueError("per_symbol_sizing.template_file and symbols_dir must be non-empty")
+        return cls(enabled=bool(raw["enabled"]), template_file=t_file, symbols_dir=s_dir)
+
+
+@dataclass(frozen=True, slots=True)
 class StrategyPassport:
     """Типизированный и провалидированный паспорт универсальной стратегии."""
     strategy_id: str
@@ -179,6 +195,12 @@ class StrategyPassport:
     remora_gate: RemoraGateConfig
     portfolio_risk: PortfolioRiskConfig
     portfolio_profit_closer: PortfolioProfitCloserConfig
+    per_symbol_sizing: Optional[PerSymbolSizingConfig] = None
+    symbol_sizing: Dict[str, CapitalConfig] = field(default_factory=dict)
+
+    def resolve_capital(self, symbol: str) -> CapitalConfig:
+        sym = symbol.upper().strip()
+        return self.symbol_sizing[sym] if sym in self.symbol_sizing else self.capital
 
 
 class StrictConfigLoader:
@@ -200,9 +222,10 @@ class StrictConfigLoader:
         path: Path,
         slot_cfg: Optional[Dict[str, Any]] = None,
         slot_id: Optional[str] = None,
+        symbol_sizing: Optional[Dict[str, CapitalConfig]] = None,
     ) -> StrategyPassport:
         raw = cls.read_json(path)
-        return cls.parse_strategy_passport(raw, slot_cfg=slot_cfg, slot_id=slot_id)
+        return cls.parse_strategy_passport(raw, slot_cfg=slot_cfg, slot_id=slot_id, symbol_sizing=symbol_sizing)
 
     @classmethod
     def load_primary_slot_passport(cls, bot_dir: Path, app_cfg: Dict[str, Any]) -> StrategyPassport:
@@ -223,6 +246,7 @@ class StrictConfigLoader:
         raw: Dict[str, Any],
         slot_cfg: Optional[Dict[str, Any]] = None,
         slot_id: Optional[str] = None,
+        symbol_sizing: Optional[Dict[str, CapitalConfig]] = None,
     ) -> StrategyPassport:
         sig_raw = raw["signal"]
         ses_raw = raw["session_window"]
@@ -245,6 +269,7 @@ class StrictConfigLoader:
                     f"forbidden keys {forbidden} belong strictly to app.json['active_strategies'] / signal.candle_timeframe"
                 )
             max_pos = slot_cfg["max_open_positions"]
+            per_sz_cfg = PerSymbolSizingConfig.from_dict(slot_cfg["per_symbol_sizing"])
             capital_cfg = StrictConfigLoader._parse_sizing_cfg(
                 slot_cfg["sizing"],
                 start_balance_usd=float(slot_cfg["start_balance_usd"]),
@@ -256,6 +281,7 @@ class StrictConfigLoader:
             eff_timeframe = str(sig_raw["candle_timeframe"]).lower().strip()
         else:
             # Обратная совместимость для архивных бэктест-паспортов в CFG/artifacts/
+            per_sz_cfg = None
             cap_raw = raw["capital"]
             max_pos = cap_raw["max_open_positions"]
             if "sizing" in cap_raw:
@@ -410,6 +436,8 @@ class StrictConfigLoader:
                 adverse_funding_multiplier=float(pr_raw["adverse_funding_multiplier"]),
             ),
             portfolio_profit_closer=PortfolioProfitCloserConfig.from_dict(ppc_raw),
+            per_symbol_sizing=per_sz_cfg,
+            symbol_sizing={str(k).upper().strip(): v for k, v in (symbol_sizing or {}).items()},
         )
         StrictConfigLoader._validate_passport(passport)
         return passport
@@ -456,33 +484,39 @@ class StrictConfigLoader:
         )
 
     @staticmethod
+    def _validate_capital_cfg(cap: CapitalConfig, label: str = "capital") -> None:
+        if cap.start_balance_usd <= 0.0:
+            raise ValueError(f"{label}.start_balance_usd must be positive")
+        if cap.leverage is not None and cap.leverage < 1:
+            raise ValueError(f"{label}.leverage must be >= 1 or null")
+        if cap.sizing_mode not in ("reinvest_risk_parity_grid", "risk_parity_atr", "reinvest", "fixed", "legacy_risk"):
+            raise ValueError(f"Unsupported {label}.sizing_mode: {cap.sizing_mode}")
+        if cap.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
+            has_usd = cap.risk_parity_risk_per_trade_usd is not None and cap.risk_parity_risk_per_trade_usd > 0.0
+            has_ratio = cap.risk_parity_risk_equity_ratio is not None and cap.risk_parity_risk_equity_ratio > 0.0
+            if not (has_usd or has_ratio):
+                raise ValueError(f"{label}.{cap.sizing_mode} requires positive risk_per_trade_usd or risk_per_trade_equity_ratio")
+            if cap.risk_parity_min_notional_usd is None or cap.risk_parity_min_notional_usd <= 0.0:
+                raise ValueError(f"{label}.{cap.sizing_mode}.min_notional_usd must be positive")
+            if (
+                cap.risk_parity_max_notional_usd is None
+                or cap.risk_parity_max_notional_usd < cap.risk_parity_min_notional_usd
+            ):
+                raise ValueError(f"{label}.{cap.sizing_mode}.max_notional_usd must be >= min_notional_usd")
+        elif cap.sizing_mode == "reinvest":
+            if cap.reinvest_notional_equity_ratio is None or cap.reinvest_notional_equity_ratio <= 0.0:
+                raise ValueError(f"{label}.reinvest.notional_equity_ratio must be positive")
+        elif cap.sizing_mode == "fixed":
+            if cap.fixed_notional_usd is None or cap.fixed_notional_usd <= 0.0:
+                raise ValueError(f"{label}.fixed.notional_usd must be positive")
+
+    @staticmethod
     def _validate_passport(p: StrategyPassport) -> None:
         if not p.symbols:
             raise ValueError("Strategy symbols list must not be empty")
-        if p.capital.start_balance_usd <= 0.0:
-            raise ValueError("start_balance_usd must be positive")
-        if p.capital.leverage is not None and p.capital.leverage < 1:
-            raise ValueError("leverage must be >= 1 or null")
-        if p.capital.sizing_mode not in ("reinvest_risk_parity_grid", "risk_parity_atr", "reinvest", "fixed", "legacy_risk"):
-            raise ValueError(f"Unsupported sizing_mode: {p.capital.sizing_mode}")
-        if p.capital.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
-            has_usd = p.capital.risk_parity_risk_per_trade_usd is not None and p.capital.risk_parity_risk_per_trade_usd > 0.0
-            has_ratio = p.capital.risk_parity_risk_equity_ratio is not None and p.capital.risk_parity_risk_equity_ratio > 0.0
-            if not (has_usd or has_ratio):
-                raise ValueError(f"{p.capital.sizing_mode} requires positive risk_per_trade_usd or risk_per_trade_equity_ratio")
-            if p.capital.risk_parity_min_notional_usd is None or p.capital.risk_parity_min_notional_usd <= 0.0:
-                raise ValueError(f"{p.capital.sizing_mode}.min_notional_usd must be positive")
-            if (
-                p.capital.risk_parity_max_notional_usd is None
-                or p.capital.risk_parity_max_notional_usd < p.capital.risk_parity_min_notional_usd
-            ):
-                raise ValueError(f"{p.capital.sizing_mode}.max_notional_usd must be >= min_notional_usd")
-        elif p.capital.sizing_mode == "reinvest":
-            if p.capital.reinvest_notional_equity_ratio is None or p.capital.reinvest_notional_equity_ratio <= 0.0:
-                raise ValueError("reinvest.notional_equity_ratio must be positive")
-        elif p.capital.sizing_mode == "fixed":
-            if p.capital.fixed_notional_usd is None or p.capital.fixed_notional_usd <= 0.0:
-                raise ValueError("fixed.notional_usd must be positive")
+        StrictConfigLoader._validate_capital_cfg(p.capital, label="capital")
+        for sym_k, sym_cap in p.symbol_sizing.items():
+            StrictConfigLoader._validate_capital_cfg(sym_cap, label=f"symbol_sizing[{sym_k}]")
         if p.risk_management.sl_anchor not in ("origin_swing_extreme", "none"):
             raise ValueError(f"Unsupported sl_anchor: {p.risk_management.sl_anchor}")
         if p.risk_management.tp_rr_ratio is not None and p.risk_management.tp_rr_ratio <= 0.0:

@@ -16,12 +16,16 @@ class TestMarioCacheCleaner(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="test_mario_clean_"))
         for rel in (
             "MarioPaper/CFG/runtime/markov_alpha_top14_paper/adausdt.json",
+            "MarioPaper/CFG/sizing/template.json",
+            "MarioPaper/CFG/sizing/symbols/ETHUSDT.json",
             "MarioPaper/ANALYTICS/LEDGERS/trades_ledger_markov_alpha_top14_paper.csv",
             "MarioPaper/ANALYTICS/STATS/analytics_markov_alpha_top14_paper.json",
             "MarioPaper/ANALYTICS/STATS/summary_markov_alpha_top14_paper.txt",
             "MarioPaper/ANALYTICS/images/equity.png",
             "MarioPaper/logs/all.log",
             "MarioBot/CFG/runtime/markov_alpha_top14_main/solusdt.json",
+            "MarioBot/CFG/sizing/template.json",
+            "MarioBot/CFG/sizing/symbols/ETHUSDT.json",
             "MarioBot/CACHE/specifications.json",
             "MarioBot/CACHE/ipc/streamer.lock",
             "MarioBot/ANALYTICS/LEDGERS/trades_ledger_markov_alpha_top14_main.csv",
@@ -60,6 +64,10 @@ class TestMarioCacheCleaner(unittest.TestCase):
         self.assertTrue((self.tmp / "MarioBot/logs/all.log").exists())
         self.assertTrue((self.tmp / "MarioBot/CACHE/ipc/streamer.lock").exists())
         self.assertTrue((self.tmp / "MarioBot/CACHE/specifications.json").exists())
+        self.assertTrue((self.tmp / "MarioBot/CFG/sizing/template.json").exists())
+        self.assertTrue((self.tmp / "MarioBot/CFG/sizing/symbols/ETHUSDT.json").exists())
+        self.assertTrue((self.tmp / "MarioPaper/CFG/sizing/template.json").exists())
+        self.assertTrue((self.tmp / "MarioPaper/CFG/sizing/symbols/ETHUSDT.json").exists())
 
     def test_target_all_cleans_ipc_but_protects_specs_and_backtest_data(self) -> None:
         cleaner = MarioCacheCleaner(project_root=self.tmp, target="all", dry_run=False)
@@ -69,6 +77,10 @@ class TestMarioCacheCleaner(unittest.TestCase):
         self.assertFalse((self.tmp / "MarioBot/logs/all.log").exists())
         self.assertFalse((self.tmp / "MarioBot/CACHE/ipc/streamer.lock").exists())
         self.assertTrue((self.tmp / "MarioBot/CACHE/specifications.json").exists())
+        self.assertTrue((self.tmp / "MarioBot/CFG/sizing/template.json").exists())
+        self.assertTrue((self.tmp / "MarioBot/CFG/sizing/symbols/ETHUSDT.json").exists())
+        self.assertTrue((self.tmp / "MarioPaper/CFG/sizing/template.json").exists())
+        self.assertTrue((self.tmp / "MarioPaper/CFG/sizing/symbols/ETHUSDT.json").exists())
         self.assertTrue((self.tmp / "MarioBacktest/CACHE/funding/ADAUSDT_funding.npz").exists())
         self.assertTrue((self.tmp / "MarioBacktest/DATA/cache_1m/ADAUSDT_1m_M_2026-11.npz").exists())
         self.assertTrue((self.tmp / "MarioBacktest/REPORTS/report.md").exists())

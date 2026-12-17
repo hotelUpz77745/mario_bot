@@ -10,6 +10,8 @@ MarioBacktest/DATA/cache_1m/
 MarioBacktest/DATA/cache_funding/
 
 # Runtime logs, live/paper state & local secrets
+MarioBot/CFG/sizing/symbols/*.json
+MarioPaper/CFG/sizing/symbols/*.json
 MarioBot/CACHE/ipc/
 MarioBot/CACHE/backups/
 MarioPaper/CACHE/

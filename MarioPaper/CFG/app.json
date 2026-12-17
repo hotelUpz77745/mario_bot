@@ -28,6 +28,7 @@
   },
   "paths": {
     "strategies_dir": "CFG/strategies",
+    "sizing_dir": "CFG/sizing",
     "runtime_dir": "CFG/runtime",
     "logs_dir": "logs",
     "analytics_dir": "ANALYTICS"
@@ -158,6 +159,12 @@
       "_desc_start_balance_usd": "Стартовый виртуальный баланс бумажного бота в USDT (1000.0 = $1,000)",
       "max_open_positions": 10,
       "_desc_max_open_positions": "Максимум одновременно открытых позиций по этой стратегии (10 из 14 монет)",
+      "per_symbol_sizing": {
+        "enabled": true,
+        "_desc_enabled": "true = субдомен CFG/sizing/ (template.json + одноразово бутстрапящиеся symbols/{SYMBOL}.json для ручной настройки сайзинга по монетам; false = единый sizing ниже)",
+        "template_file": "template.json",
+        "symbols_dir": "symbols"
+      },
       "sizing": {
         "mode": "risk_parity_atr",
         "_desc_mode": "Доступные режимы сайзинга: 'reinvest_risk_parity_grid' (risk_parity с динамическим масштабированием min/max от equity / start_balance_usd) | 'risk_parity_atr' | 'reinvest' | 'fixed'",

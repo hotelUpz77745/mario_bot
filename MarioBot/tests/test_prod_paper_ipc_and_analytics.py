@@ -394,6 +394,7 @@ class TestProdPaperIpcAndAnalytics(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             bad_cfg = StrictConfigLoader.read_json(ROOT_DIR / "MarioBot" / "CFG" / "app.json")
             bad_cfg["specs_cache"]["path"] = str((ROOT_DIR / "MarioBot" / "CACHE" / "specifications.json").resolve())
+            bad_cfg["paths"]["sizing_dir"] = str(Path(tmp) / "sizing")
             bad_cfg["paths"]["analytics_dir"] = str(Path(tmp) / "an")
             bad_cfg["paths"]["runtime_dir"] = str(Path(tmp) / "rt")
             bad_cfg["paths"]["logs_dir"] = str(Path(tmp) / "logs")

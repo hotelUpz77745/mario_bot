@@ -59,7 +59,7 @@ class TradeEngineOrchestrator:
         self.portfolio_risk = PortfolioRiskGuard(passport.portfolio_risk, passport.capital.start_balance_usd)
         self.portfolio_closer = PortfolioMaProfitCloser(passport.portfolio_profit_closer, passport.capital.start_balance_usd)
         self.risk_calculator = RiskStopTargetCalculator(passport.risk_management, spec_manager)
-        self.position_sizer = PositionSizer(passport.capital, spec_manager)
+        self.position_sizer = PositionSizer(passport.capital, spec_manager, symbol_configs=passport.symbol_sizing)
         self.remora_gate = GridRemoraGate(passport.remora_gate, grid_state_provider)
         self.remora_sizer = RemoraDynamicSizer(
             leverage=int(passport.capital.leverage or 1),
@@ -313,7 +313,7 @@ class TradeEngineOrchestrator:
             return None
 
         conf_mult = signal.confidence_multiplier if signal.confidence_multiplier is not None else signal.size_multiplier
-        if self.position_sizer.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
+        if self.position_sizer.symbol_mode(symbol) in ("risk_parity_atr", "reinvest_risk_parity_grid"):
             # В risk_parity волатильность уже учтена в знаменателе (5*ATR SL) -> исключаем двойной vol_mult!
             eff_sig_mult = conf_mult
         else:

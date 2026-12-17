@@ -22,6 +22,7 @@ from MarioBot.CORE.DATA.feature_timeline import LiveRingFeatureTimeline
 from MarioBot.CORE.EXECUTION.base_broker import ExecutionBroker
 from MarioBot.CORE.EXECUTION.binance_broker import BinanceFuturesProdBroker
 from MarioBot.CORE.EXECUTION.runtime_state_store import MarioRuntimeStateStore, atomic_write_json
+from MarioBot.CORE.EXECUTION.sizing_bootstrap import PerSymbolSizingBootstrap
 from MarioBot.CORE.models import Candle, SideType
 from MarioBot.CORE.orchestrator import TradeEngineOrchestrator
 from MarioBot.CORE.SERVICES.armor_bundle import MarioOperationalArmor
@@ -45,14 +46,7 @@ class StrategySlot:
 
 
 class MarioClusterRuntime:
-    """
-    Единый полиморфный агрегат для MarioBot (mode='PROD') и MarioPaper (mode='PAPER'):
-    - мультиаккаунт через active_strategies с двумя режимами сайзинга ('reinvest' | 'fixed', без плеча в расчётах);
-    - автономный Master/Slave IPC стрим цен кластера MarioBot + MarioPaper (MarioBot/API/IPC);
-    - главная игровая лупа (app.game_loop_interval_sec = 0.1с) с системными триггерами виртуальных SL и TP;
-    - пер-символьный рантайм (CFG/runtime/<slot>/<sym>.json) и простая ресторация позиций перед циклом;
-    - Telegram-слой управления (идемпотентные Start/Stop/Status, Analytics 1-й стратегии, Logs + Runtime Backup).
-    """
+    """Единый полиморфный агрегат для MarioBot (PROD) и MarioPaper (PAPER): пер-символьный сайзинг, IPC, 0.1s SL/TP и TG."""
 
     def __init__(
         self,
@@ -199,8 +193,9 @@ class MarioClusterRuntime:
         spec_manager = SpecManager.from_cache_file((app_dir / str(sc["path"])).resolve(), float(sc["ttl_sec"]), False)
         runtime_store = MarioRuntimeStateStore(runtime_dir=(app_dir / str(app_cfg["paths"]["runtime_dir"])).resolve())
 
-        # 3. Активные стратегии (мультиаккаунт + двухрежимный сайзинг reinvest/fixed без плеча)
+        # 3. Активные стратегии (мультиаккаунт + пер-символьный bootstrap сайзинга в CFG/sizing/)
         strategies_dir = (bot_root_dir / str(app_cfg["paths"]["strategies_dir"])).resolve()
+        sizing_dir = (app_dir / str(app_cfg["paths"]["sizing_dir"])).resolve()
         analytics_dir = (app_dir / str(app_cfg["paths"]["analytics_dir"])).resolve()
         bf_cfg = BinanceRestConfig.from_dict(app_cfg["binance_futures"])
         active_map: Dict[str, Any] = app_cfg["active_strategies"]
@@ -229,10 +224,8 @@ class MarioClusterRuntime:
             api_key_name = str(s_cfg["api_key_name"]).strip()
             api_secret_name = str(s_cfg["api_secret_name"]).strip()
 
-            passport = StrictConfigLoader.load_strategy_passport(
-                strategies_dir / passport_file,
-                slot_cfg=s_cfg,
-                slot_id=str(slot_id),
+            passport = PerSymbolSizingBootstrap.load_slot_passport(
+                strategies_dir=strategies_dir, sizing_dir=sizing_dir, slot_id=str(slot_id), slot_cfg=s_cfg,
             )
             override_syms = list(passport.symbols)
             start_bal = passport.capital.start_balance_usd

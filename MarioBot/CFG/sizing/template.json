@@ -1,0 +1,40 @@
+{
+  "mode": "risk_parity_atr",
+  "_desc_mode": "Доступные режимы сайзинга: 'reinvest_risk_parity_grid' (risk_parity с динамическим масштабированием min/max коридора от equity / start_balance_usd) | 'risk_parity_atr' | 'reinvest' | 'fixed'",
+  "reinvest": {
+    "notional_equity_ratio": 0.12,
+    "_desc_notional_equity_ratio": "Прямая пропорция базового сайза к текущему equity (0.12 = 12% -> эталон ADR-020/028: 5Y Alpha14 $13,375.51 / DD 41.34% / Calmar 1.60)",
+    "apply_signal_multipliers": true,
+    "_desc_apply_signal_multipliers": "true = умножать базовый сайз на множители Маркова/ATR/BTC; false = входить строго ровно на equity * notional_equity_ratio"
+  },
+  "fixed": {
+    "notional_usd": 220.0,
+    "_desc_notional_usd": "Фиксированный базовый сайз 1 позиции в USDT (220.0 = $220; не зависит от PnL счёта)",
+    "apply_signal_multipliers": true,
+    "_desc_apply_signal_multipliers": "true = умножать fixed notional на множители Маркова/ATR/BTC; false = входить строго ровно на notional_usd"
+  },
+  "risk_parity_atr": {
+    "risk_per_trade_usd": 25.0,
+    "_desc_risk_per_trade_usd": "Фоллбек фиксированного риска до 5*ATR стопа в USDT (25.0 = $25; работает только при risk_per_trade_equity_ratio = null)",
+    "risk_per_trade_equity_ratio": 0.025,
+    "_desc_risk_per_trade_equity_ratio": "Автореинвест риска от текущего equity (0.025 = 2.5% -> на $1,000 даёт $25 риска/сделку; ADR-031 паритет с MarioGrid на cap $150-$1,000 и PR=0.125: 5Y $18,809.42 / DD 42.26% / Calmar 1.84 / PF 1.86)",
+    "min_notional_usd": 150.0,
+    "_desc_min_notional_usd": "Минимальный защитный объём 1 позиции в USDT (150.0 = $150; единый стандарт с MarioGrid)",
+    "max_notional_usd": 1000.0,
+    "_desc_max_notional_usd": "Максимальный защитный потолок объёма 1 позиции в USDT (1000.0 = $1,000; единый стандарт с MarioGrid)",
+    "apply_signal_multipliers": true,
+    "_desc_apply_signal_multipliers": "true = умножать базовый risk_parity сайз на множители уверенности Маркова/BTC/Funding (волатильностный vol_mult автоматически исключён, т.к. ATR уже в знаменателе стопа); false = чистый risk_parity без множителей"
+  },
+  "reinvest_risk_parity_grid": {
+    "risk_per_trade_usd": 25.0,
+    "_desc_risk_per_trade_usd": "Базовый риск до 5*ATR SL при equity == start_balance_usd (используется и масштабируется по equity/start_balance_usd при risk_per_trade_equity_ratio = null)",
+    "risk_per_trade_equity_ratio": 0.025,
+    "_desc_risk_per_trade_equity_ratio": "Автореинвест риска от текущего equity (0.025 = 2.5% -> $25 на $1,000, $375 на $15,000)",
+    "min_notional_usd": 150.0,
+    "_desc_min_notional_usd": "Базовый минимум номинала на стартовый баланс ($150 при $1,000 -> 15% eq), масштабируется пропорционально equity / start_balance_usd",
+    "max_notional_usd": 1000.0,
+    "_desc_max_notional_usd": "Базовый потолок номинала на стартовый баланс ($1,000 при $1,000 -> 100% eq), масштабируется пропорционально equity / start_balance_usd ($15,000 при депо $15k)",
+    "apply_signal_multipliers": true,
+    "_desc_apply_signal_multipliers": "true = умножать базовый сайз на множители Маркова/BTC/Funding (без повторного vol_mult)"
+  }
+}

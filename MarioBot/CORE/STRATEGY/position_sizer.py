@@ -66,7 +66,16 @@ class PositionSizer:
     - mode == 'legacy_risk' (обратная совместимость для архивных бэктест-паспортов из CFG/artifacts/).
     """
 
-    def __init__(self, cfg: CapitalConfig, spec_manager: SpecManager):
+    def __init__(
+        self,
+        cfg: CapitalConfig,
+        spec_manager: SpecManager,
+        symbol_configs: Optional[Dict[str, CapitalConfig]] = None,
+    ):
+        self.cfg = cfg
+        self.symbol_configs: Dict[str, CapitalConfig] = {
+            str(k).upper().strip(): v for k, v in (symbol_configs or {}).items()
+        }
         self.sizing_mode = cfg.sizing_mode
         self.start_balance_usd = max(1e-9, float(cfg.start_balance_usd))
         self.leverage = cfg.leverage
@@ -82,6 +91,16 @@ class PositionSizer:
         self.risk_per_trade_ratio = cfg.risk_per_trade_ratio
         self.spec_manager = spec_manager
 
+    def capital_for(self, symbol: Optional[str] = None) -> CapitalConfig:
+        if symbol is not None:
+            sym_key = symbol.upper().strip()
+            if sym_key in self.symbol_configs:
+                return self.symbol_configs[sym_key]
+        return self.cfg
+
+    def symbol_mode(self, symbol: Optional[str] = None) -> str:
+        return self.capital_for(symbol).sizing_mode
+
     def calculate_qty_with_breakdown(
         self,
         symbol: str,
@@ -91,8 +110,11 @@ class PositionSizer:
         stop_loss_price: Optional[float],
         size_multiplier: float = 1.0,
     ) -> Tuple[float, SizingBreakdown]:
+        c = self.capital_for(symbol)
+        sz_mode = c.sizing_mode
+        start_bal = max(1e-9, float(c.start_balance_usd))
         if equity_usd <= 0.0 or entry_price <= 0.0 or size_multiplier <= 0.0:
-            return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="INVALID_INPUT")
+            return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="INVALID_INPUT")
 
         base_notional = 0.0
         risk_usd: Optional[float] = None
@@ -101,30 +123,30 @@ class PositionSizer:
         clamped_min = False
         clamped_max = False
 
-        if self.sizing_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
+        if sz_mode in ("risk_parity_atr", "reinvest_risk_parity_grid"):
             scale = (
-                max(0.0, float(equity_usd) / self.start_balance_usd)
-                if self.sizing_mode == "reinvest_risk_parity_grid"
+                max(0.0, float(equity_usd) / start_bal)
+                if sz_mode == "reinvest_risk_parity_grid"
                 else 1.0
             )
-            if self.risk_parity_risk_equity_ratio is not None:
-                risk_usd = equity_usd * self.risk_parity_risk_equity_ratio
-            elif self.risk_parity_risk_per_trade_usd is not None:
-                risk_usd = float(self.risk_parity_risk_per_trade_usd) * scale
+            if c.risk_parity_risk_equity_ratio is not None:
+                risk_usd = equity_usd * c.risk_parity_risk_equity_ratio
+            elif c.risk_parity_risk_per_trade_usd is not None:
+                risk_usd = float(c.risk_parity_risk_per_trade_usd) * scale
             else:
                 risk_usd = None
             if risk_usd is None or risk_usd <= 0.0:
-                return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, risk_usd, None, 1.0, reject_reason="ZERO_RISK_BUDGET")
+                return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, risk_usd, None, 1.0, reject_reason="ZERO_RISK_BUDGET")
 
-            min_not = float(self.risk_parity_min_notional_usd or 0.0) * scale
-            max_not = float(self.risk_parity_max_notional_usd or 0.0) * scale
+            min_not = float(c.risk_parity_min_notional_usd or 0.0) * scale
+            max_not = float(c.risk_parity_max_notional_usd or 0.0) * scale
             if stop_loss_price is not None and stop_loss_price > 0.0:
                 sl_dist_ratio = abs(entry_price - stop_loss_price) / entry_price
             if sl_dist_ratio is None or sl_dist_ratio <= 1e-6:
                 base_notional = min_not
             else:
                 base_notional = risk_usd / sl_dist_ratio
-            eff_mult = size_multiplier if self.risk_parity_apply_signal_multipliers else 1.0
+            eff_mult = size_multiplier if c.risk_parity_apply_signal_multipliers else 1.0
             scaled = base_notional * eff_mult
             final_notional = scaled
             if min_not > 0.0 and final_notional < min_not:
@@ -134,55 +156,55 @@ class PositionSizer:
                 final_notional = max_not
                 clamped_max = True
 
-        elif self.sizing_mode == "reinvest":
-            if self.reinvest_notional_equity_ratio is None or self.reinvest_notional_equity_ratio <= 0.0:
-                return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, None, 1.0, reject_reason="ZERO_RATIO")
-            base_notional = equity_usd * self.reinvest_notional_equity_ratio
-            eff_mult = size_multiplier if self.reinvest_apply_signal_multipliers else 1.0
+        elif sz_mode == "reinvest":
+            if c.reinvest_notional_equity_ratio is None or c.reinvest_notional_equity_ratio <= 0.0:
+                return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, None, 1.0, reject_reason="ZERO_RATIO")
+            base_notional = equity_usd * c.reinvest_notional_equity_ratio
+            eff_mult = size_multiplier if c.reinvest_apply_signal_multipliers else 1.0
             final_notional = base_notional * eff_mult
 
-        elif self.sizing_mode == "fixed":
-            if self.fixed_notional_usd is None or self.fixed_notional_usd <= 0.0:
-                return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, None, 1.0, reject_reason="ZERO_FIXED")
-            base_notional = self.fixed_notional_usd
-            eff_mult = size_multiplier if self.fixed_apply_signal_multipliers else 1.0
+        elif sz_mode == "fixed":
+            if c.fixed_notional_usd is None or c.fixed_notional_usd <= 0.0:
+                return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, None, 1.0, reject_reason="ZERO_FIXED")
+            base_notional = c.fixed_notional_usd
+            eff_mult = size_multiplier if c.fixed_apply_signal_multipliers else 1.0
             final_notional = base_notional * eff_mult
 
         else:
             # Архивный режим бэктеста (CFG/artifacts/*)
             if free_margin_usd <= 0.0:
-                return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="NO_FREE_MARGIN")
-            lev = float(self.leverage if self.leverage is not None else 1)
+                return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="NO_FREE_MARGIN")
+            lev = float(c.leverage if c.leverage is not None else 1)
             eff_mult = size_multiplier
-            if self.fixed_notional_usd is not None:
-                base_notional = self.fixed_notional_usd
+            if c.fixed_notional_usd is not None:
+                base_notional = c.fixed_notional_usd
                 target_notional = base_notional * size_multiplier
-            elif self.risk_per_trade_ratio is not None:
+            elif c.risk_per_trade_ratio is not None:
                 if stop_loss_price is not None:
                     sl_distance = abs(entry_price - stop_loss_price)
                     if sl_distance <= 0.0:
-                        return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, 0.0, size_multiplier, reject_reason="ZERO_SL_DIST")
+                        return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, 0.0, size_multiplier, reject_reason="ZERO_SL_DIST")
                     sl_dist_ratio = sl_distance / entry_price
-                    risk_usd = equity_usd * self.risk_per_trade_ratio * size_multiplier
-                    base_notional = (equity_usd * self.risk_per_trade_ratio / sl_distance) * entry_price
+                    risk_usd = equity_usd * c.risk_per_trade_ratio * size_multiplier
+                    base_notional = (equity_usd * c.risk_per_trade_ratio / sl_distance) * entry_price
                     target_notional = (risk_usd / sl_distance) * entry_price
                 else:
-                    base_notional = equity_usd * self.risk_per_trade_ratio * lev
+                    base_notional = equity_usd * c.risk_per_trade_ratio * lev
                     target_notional = base_notional * size_multiplier
             else:
-                return 0.0, SizingBreakdown(self.sizing_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="NO_LEGACY_CFG")
+                return 0.0, SizingBreakdown(sz_mode, 0.0, 0.0, 0.0, None, None, size_multiplier, reject_reason="NO_LEGACY_CFG")
             final_notional = min(target_notional, free_margin_usd * lev)
 
         raw_qty = final_notional / entry_price
         rounded_qty = self.spec_manager.round_qty(symbol, raw_qty)
 
         if rounded_qty <= 0.0:
-            return 0.0, SizingBreakdown(self.sizing_mode, 0.0, final_notional, base_notional, risk_usd, sl_dist_ratio, eff_mult, clamped_min, clamped_max, "ROUNDED_QTY_ZERO")
+            return 0.0, SizingBreakdown(sz_mode, 0.0, final_notional, base_notional, risk_usd, sl_dist_ratio, eff_mult, clamped_min, clamped_max, "ROUNDED_QTY_ZERO")
         if not self.spec_manager.check_min_notional(symbol, rounded_qty, entry_price):
-            return 0.0, SizingBreakdown(self.sizing_mode, 0.0, final_notional, base_notional, risk_usd, sl_dist_ratio, eff_mult, clamped_min, clamped_max, "BELOW_MIN_NOTIONAL")
+            return 0.0, SizingBreakdown(sz_mode, 0.0, final_notional, base_notional, risk_usd, sl_dist_ratio, eff_mult, clamped_min, clamped_max, "BELOW_MIN_NOTIONAL")
 
         return rounded_qty, SizingBreakdown(
-            mode=self.sizing_mode,
+            mode=sz_mode,
             qty=rounded_qty,
             final_notional_usd=rounded_qty * entry_price,
             base_notional_usd=base_notional,

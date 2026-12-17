@@ -17,6 +17,7 @@ from MarioBot.CORE.candle_aggregator import CandleAggregator
 from MarioBot.CORE.config_loader import StrictConfigLoader
 from MarioBot.CORE.EXECUTION.cluster_runtime import MarioClusterRuntime
 from MarioBot.CORE.EXECUTION.mock_live_broker import MockLiveExecutionBroker
+from MarioBot.CORE.EXECUTION.sizing_bootstrap import PerSymbolSizingBootstrap
 from MarioBot.CORE.orchestrator import TradeEngineOrchestrator
 from MarioBot.CORE.spec_manager import SpecManager
 
@@ -27,14 +28,27 @@ def build_prod_runtime(passport_filename: str | None = None) -> tuple[TradeEngin
     app_cfg = StrictConfigLoader.read_json(bot_dir / "CFG" / "app.json")
 
     if passport_filename is None:
-        passport = StrictConfigLoader.load_primary_slot_passport(bot_dir, app_cfg)
+        passport = PerSymbolSizingBootstrap.load_enabled_slots_with_sizing(bot_dir, bot_dir, app_cfg)[0]
     else:
-        strategies_dir = bot_dir / str(app_cfg["paths"]["strategies_dir"])
-        first_slot = next(
-            (v for v in app_cfg["active_strategies"].values() if isinstance(v, dict) and bool(v["enabled"])),
-            None,
+        strategies_dir = (bot_dir / str(app_cfg["paths"]["strategies_dir"])).resolve()
+        sizing_dir = (bot_dir / str(app_cfg["paths"]["sizing_dir"])).resolve()
+        first_sid, first_slot = next(
+            (
+                (str(sid), v)
+                for sid, v in app_cfg["active_strategies"].items()
+                if isinstance(v, dict) and bool(v["enabled"])
+            ),
+            (None, None),
         )
-        passport = StrictConfigLoader.load_strategy_passport(strategies_dir / passport_filename, slot_cfg=first_slot)
+        if first_slot is None or first_sid is None:
+            raise ValueError("No enabled strategy slot found in app.json['active_strategies']")
+        passport = PerSymbolSizingBootstrap.load_slot_passport(
+            strategies_dir=strategies_dir,
+            sizing_dir=sizing_dir,
+            slot_id=first_sid,
+            slot_cfg=first_slot,
+            passport_override=passport_filename,
+        )
 
     sc = app_cfg["specs_cache"]
     spec_manager = SpecManager.from_cache_file(
